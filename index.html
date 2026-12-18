@@ -1,0 +1,2819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analytic Axioms of L-Functions &amp; GL(n) Automorphy Explorer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+            serif: ['Newsreader', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    .math-font {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    .serif-math {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+    input[type="range"] {
+      accent-color: #0284c7;
+      cursor: pointer;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      touch-action: pan-y;
+    }
+    .acad-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.06);
+    }
+    .nav-tab-active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(99, 102, 241, 0.22)) !important;
+      border-color: #38bdf8 !important;
+      color: #ffffff !important;
+    }
+    .preset-active {
+      background-color: #f0f9ff !important;
+      border-color: #0284c7 !important;
+      box-shadow: 0 0 0 1px #0284c7;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased selection:bg-sky-200 selection:text-slate-900">
+
+  <!-- High-Contrast Floating Canvas Tooltip -->
+  <div id="canvasTooltip" class="fixed pointer-events-none z-50 hidden max-w-xs rounded-xl border border-slate-700 bg-slate-900/95 px-3.5 py-2.5 text-xs text-slate-100 shadow-2xl backdrop-blur-md"></div>
+
+  <!-- Deep-Slate Academic Header & Navigation -->
+  <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-900 text-slate-100 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-sky-300 mb-1.5">
+            <span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>
+            Interactive Research Monograph • Analytic Number Theory &amp; Langlands Functoriality
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+            Analytic Axioms of <span class="text-sky-400">L-Functions</span> &amp; <span class="text-indigo-300">GL(n) Automorphy</span> Explorer
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-4xl leading-relaxed">
+            Reassessing what an <span class="math-font text-white">L</span>-function is analytically: contrasting the <strong class="text-amber-300">Selberg Class 𝒮 (1989)</strong>, the <strong class="text-sky-300">Farmer–Pitale–Ryan–Schmidt (FPRS)</strong> balanced axioms, <strong class="text-purple-300">Cogdell–Piatetski-Shapiro Converse Theorems</strong>, and <strong class="text-emerald-300">Booker's Distributional L-Data</strong> against cuspidal automorphic representations of <span class="math-font text-white">GLₙ(𝔸_ℚ)</span>.
+          </p>
+        </div>
+
+        <!-- Quick-Reference Drawer Toggle -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnToggleRef" class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/90 px-3.5 py-2 text-xs font-semibold text-sky-300 transition hover:border-sky-400 hover:bg-slate-800">
+            <span class="font-mono text-sm">∑</span>
+            <span id="refToggleText">Core Invariants Reference</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Quick-Reference Drawer / Legend -->
+      <div id="quickRefDrawer" class="hidden mt-4 rounded-xl border border-slate-700/90 bg-slate-950/90 p-4 text-xs text-slate-300">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+          <span class="font-bold uppercase tracking-wider text-sky-300">Quick Reference: Core Analytic &amp; Automorphic Invariants</span>
+          <span class="font-mono text-[11px] text-slate-400">GLₙ(𝔸_ℚ) ↔ Analytic L(s)</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="rounded-lg border border-slate-800 bg-slate-900/80 p-2.5">
+            <div class="font-mono font-bold text-sky-300 mb-1">Degree d = d₁ + 2d₂</div>
+            <p class="leading-relaxed text-slate-300">Total archimedean weight <span class="math-font">2∑λⱼ</span>. Must be an integer matching matrix rank <span class="math-font">n</span> of <span class="math-font">GLₙ</span>, split into <span class="math-font">d₁</span> factors <span class="math-font">Γ_ℝ</span> and <span class="math-font">d₂</span> factors <span class="math-font">Γ_ℂ</span>.</p>
+          </div>
+          <div class="rounded-lg border border-slate-800 bg-slate-900/80 p-2.5">
+            <div class="font-mono font-bold text-indigo-300 mb-1">Conductor N ∈ ℤ≥1</div>
+            <p class="leading-relaxed text-slate-300">Exponential factor <span class="math-font">N^(s/2)</span> in <span class="math-font">Λ(s)</span>. Its prime divisors <span class="math-font">p | N</span> are exactly the ramified ("bad") primes where local degree drops (<span class="math-font">dₚ ≤ d − 1</span>).</p>
+          </div>
+          <div class="rounded-lg border border-slate-800 bg-slate-900/80 p-2.5">
+            <div class="font-mono font-bold text-amber-300 mb-1">Ramanujan Exponent θ</div>
+            <p class="leading-relaxed text-slate-300">Bounds local Satake roots <span class="math-font">|α_{j,p}| ≤ p^θ</span>. Tempered means <span class="math-font">θ = 0</span>; unconditionally <span class="math-font">θ ≤ ½ − 1/(d²+1)</span> (LRS) on <span class="math-font">GL_d</span>.</p>
+          </div>
+          <div class="rounded-lg border border-slate-800 bg-slate-900/80 p-2.5">
+            <div class="font-mono font-bold text-purple-300 mb-1">Central Character χ</div>
+            <p class="leading-relaxed text-slate-300">Dirichlet character <span class="math-font">χ (mod N)</span> coupling the top Euler term <span class="math-font">(−1)^d χ(p) z^d</span> with archimedean parity <span class="math-font">χ(−1) = (−1)^(∑μⱼ + ∑(2νₖ+1))</span>.</p>
+          </div>
+          <div class="rounded-lg border border-slate-800 bg-slate-900/80 p-2.5">
+            <div class="font-mono font-bold text-emerald-300 mb-1">L-Datum (f, K, m)</div>
+            <p class="leading-relaxed text-slate-300">Booker's distributional triple: prime-power weights <span class="math-font">f(n)</span> (<span class="math-font">L²</span>-bounded), archimedean kernel <span class="math-font">K(x)</span>, and zero/pole spectrum <span class="math-font">m(z)</span>.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Module Navigation Tabs -->
+      <nav class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2" aria-label="Explorer Modules">
+        <button data-tab="tab1" class="nav-tab nav-tab-active flex items-center gap-2.5 rounded-xl border border-slate-700/80 bg-slate-800/60 px-3.5 py-2.5 text-left text-xs sm:text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:text-white">
+          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-sky-500/20 text-sky-300 font-mono text-xs font-bold">1</span>
+          <span>Axiom Auditor<span class="block text-[11px] font-normal text-slate-400">Selberg 𝒮 vs. FPRS vs. Booker</span></span>
+        </button>
+        <button data-tab="tab2" class="nav-tab flex items-center gap-2.5 rounded-xl border border-slate-700/80 bg-slate-800/60 px-3.5 py-2.5 text-left text-xs sm:text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:text-white">
+          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-300 font-mono text-xs font-bold">2</span>
+          <span>Local GL(n) Anatomy<span class="block text-[11px] font-normal text-slate-400">Satake, Bad Primes &amp; Γ-Factors</span></span>
+        </button>
+        <button data-tab="tab3" class="nav-tab flex items-center gap-2.5 rounded-xl border border-slate-700/80 bg-slate-800/60 px-3.5 py-2.5 text-left text-xs sm:text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:text-white">
+          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-purple-500/20 text-purple-300 font-mono text-xs font-bold">3</span>
+          <span>Converse Theorems &amp; Duets<span class="block text-[11px] font-normal text-slate-400">Rankin–Selberg GL(n)×GL(m)</span></span>
+        </button>
+        <button data-tab="tab4" class="nav-tab flex items-center gap-2.5 rounded-xl border border-slate-700/80 bg-slate-800/60 px-3.5 py-2.5 text-left text-xs sm:text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:text-white">
+          <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-300 font-mono text-xs font-bold">4</span>
+          <span>Explicit Waves &amp; GL(3) Proof<span class="block text-[11px] font-normal text-slate-400">Zero Interference &amp; √L Surgery</span></span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 1: AXIOM AUDITOR (SELBERG CLASS vs. FPRS vs. BOOKER L-DATA)    -->
+    <!-- ===================================================================== -->
+    <section id="tab1" class="tab-panel space-y-6">
+      <!-- Preset Bar Card -->
+      <div class="acad-card rounded-2xl p-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700">Module 1 • Comparative Axiom Diagnostics</span>
+            <h2 class="text-lg font-bold text-slate-900 mt-0.5">Axiom Auditor: Selberg Class (𝒮) vs. FPRS Balanced Analytic Class vs. Booker L-Data</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Select one of the 7 canonical test cases below—or perturb the analytic invariants manually—to inspect where each axiomatization admits impostors or locks out genuine <span class="math-font text-slate-800">GLₙ(𝔸_ℚ)</span> cusp forms.
+            </p>
+          </div>
+          <div class="rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs text-slate-700 shrink-0">
+            Active Candidate: <span id="activePresetLabel" class="font-semibold text-sky-800">General GL(3) Maass Cusp Form</span>
+          </div>
+        </div>
+
+        <!-- 7 Preset Cards -->
+        <div class="mt-4">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2.5">7 Mathematically Grounded Test Cases:</div>
+          <div id="presetButtonsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Controls + 3 Verdict Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Column: Interactive Parameter Controls -->
+        <div class="lg:col-span-5 acad-card rounded-2xl p-5 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-800">Candidate Invariant Controls</h3>
+            <span id="m1SignaturePill" class="rounded-md bg-slate-100 border border-slate-200 px-2 py-0.5 text-[11px] font-mono text-slate-700">N = 1 • (3,0)</span>
+          </div>
+
+          <!-- Analytic Degree d -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs sm:text-sm">
+              <label for="ctrlDegree" class="font-semibold text-slate-800">Analytic Degree <span class="math-font text-sky-700">d</span></label>
+              <span id="valDegree" class="math-font font-bold text-sky-700">3.0</span>
+            </div>
+            <input id="ctrlDegree" type="range" min="0.5" max="5.0" step="0.1" value="3.0" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-500 font-mono">
+              <span>0.5</span>
+              <span>1.0 (GL₁)</span>
+              <span>1.5 (√GL₃)</span>
+              <span>2.0 (GL₂)</span>
+              <span>3.0 (GL₃)</span>
+              <span>4.0</span>
+              <span>5.0</span>
+            </div>
+          </div>
+
+          <!-- Pointwise Ramanujan Exponent theta -->
+          <div class="space-y-2">
+            <div class="flex justify-between text-xs sm:text-sm">
+              <label for="ctrlTheta" class="font-semibold text-slate-800">Pointwise Ramanujan Exponent <span class="math-font text-amber-700">θ</span></label>
+              <span id="valTheta" class="math-font font-bold text-amber-700">0.36</span>
+            </div>
+            <input id="ctrlTheta" type="range" min="0.00" max="0.52" step="0.01" value="0.36" class="w-full" />
+
+            <!-- Benchmark Bar -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+              <div class="flex justify-between text-[11px] font-medium text-slate-700">
+                <span>Unconditional Bound Benchmarks (<span class="math-font">|α_{j,p}| ≤ p^θ</span>):</span>
+                <span id="thetaBenchmarkNote" class="font-mono font-semibold text-sky-700">≤ Kim–Sarnak GL(3)</span>
+              </div>
+              <div class="relative h-3.5 w-full rounded-full bg-slate-200 overflow-hidden border border-slate-300">
+                <div id="thetaFillBar" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 transition-all duration-150" style="width: 68%;"></div>
+                <!-- Benchmark ticks across [0, 0.52] -->
+                <div class="absolute top-0 bottom-0 w-0.5 bg-sky-700" style="left: 21.03%;" title="7/64 ≈ 0.109 (Kim–Sarnak GL(2))"></div>
+                <div class="absolute top-0 bottom-0 w-0.5 bg-indigo-700" style="left: 68.68%;" title="5/14 ≈ 0.357 (Kim–Sarnak GL(3))"></div>
+                <div id="markerLRS" class="absolute top-0 bottom-0 w-0.5 bg-purple-700" style="left: 76.92%;" title="Luo–Rudnick–Sarnak 1/2 - 1/(d^2+1)"></div>
+                <div class="absolute top-0 bottom-0 w-0.5 bg-rose-700" style="left: 96.15%;" title="0.50 Euler Product Barrier"></div>
+              </div>
+              <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] font-mono text-slate-600 pt-0.5">
+                <div><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1"></span>0.00 Full Ramanujan</div>
+                <div><span class="inline-block w-2 h-2 rounded-full bg-sky-700 mr-1"></span>7/64≈0.109 (KS GL₂)</div>
+                <div><span class="inline-block w-2 h-2 rounded-full bg-indigo-700 mr-1"></span>5/14≈0.357 (KS GL₃)</div>
+                <div><span class="inline-block w-2 h-2 rounded-full bg-purple-700 mr-1"></span>LRS(d)=<span id="valLRSInline">0.400</span></div>
+                <div class="col-span-2"><span class="inline-block w-2 h-2 rounded-full bg-rose-700 mr-1"></span>0.500 Jacquet–Shalika / Euler Barrier</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vertical Imaginary Shift t0 -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs sm:text-sm">
+              <label for="ctrlShift" class="font-semibold text-slate-800">Vertical Imaginary Shift <span class="math-font text-indigo-700">t₀</span> in <span class="math-font">L(s + i·t₀)</span></label>
+              <span id="valShift" class="math-font font-bold text-indigo-700">0.0</span>
+            </div>
+            <input id="ctrlShift" type="range" min="-5.0" max="5.0" step="0.5" value="0.0" class="w-full" />
+            <p class="text-[11px] text-slate-500">
+              FPRS Balanced Axiom requires <span class="math-font">Im(∑μⱼ + ∑(2νₖ + 1)) = 0</span> (<span class="math-font">t₀ = 0</span>).
+            </p>
+          </div>
+
+          <!-- Structural Toggles -->
+          <div class="space-y-2.5 pt-1">
+            <label class="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 cursor-pointer hover:bg-slate-100/80">
+              <div>
+                <span class="block text-xs font-semibold text-slate-800">Central Character &amp; Bad-Prime Coupling</span>
+                <span class="block text-[11px] text-slate-500">Links <span class="math-font">(−1)^d χ(p) z^d</span> to <span class="math-font">χ(−1)</span> and forces <span class="math-font">dₚ ≤ d−1</span> for <span class="math-font">p | N</span></span>
+              </div>
+              <input id="ctrlCoupled" type="checkbox" checked class="mt-1 h-4 w-4 rounded border-slate-300 text-sky-600" />
+            </label>
+
+            <label class="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 cursor-pointer hover:bg-slate-100/80">
+              <div>
+                <span class="block text-xs font-semibold text-slate-800">L² Average Coefficient Bound (Rankin–Selberg)</span>
+                <span class="block text-[11px] text-slate-500">Unconditional <span class="math-font">∑_{n≤X} |f(n)|² ≪_ε X^ε</span> required by Booker's L-datum</span>
+              </div>
+              <input id="ctrlL2" type="checkbox" checked class="mt-1 h-4 w-4 rounded border-slate-300 text-sky-600" />
+            </label>
+
+            <label class="flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 cursor-pointer hover:bg-slate-100/80">
+              <div>
+                <span class="block text-xs font-semibold text-slate-800">Finite Half-Integer Multiplicities (Branch Cuts)</span>
+                <span class="block text-[11px] text-slate-500">Arises in <span class="math-font">√L(s)</span> when <span class="math-font">m(z)/2 ∈ ½ℤ</span> at finitely many odd-order zeros</span>
+              </div>
+              <input id="ctrlBranch" type="checkbox" class="mt-1 h-4 w-4 rounded border-slate-300 text-sky-600" />
+            </label>
+
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 cursor-pointer">
+                <span class="text-xs font-medium text-slate-700">Algebraic Type</span>
+                <input id="ctrlAlgebraic" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-sky-600" />
+              </label>
+              <label class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 cursor-pointer">
+                <span class="text-xs font-medium text-slate-700">Simple Pole at s=1</span>
+                <input id="ctrlPole" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-sky-600" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Narrative Callout + 3 Live Verdict Cards -->
+        <div class="lg:col-span-7 space-y-4">
+          <div id="presetNarrativeBox" class="rounded-2xl border border-sky-200 bg-sky-50/90 p-4 text-xs sm:text-sm text-slate-800 leading-relaxed shadow-sm"></div>
+
+          <div id="auditCardsGrid" class="grid grid-cols-1 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- 5-Row Structural Comparison Table -->
+      <div class="acad-card rounded-2xl p-5 overflow-x-auto">
+        <div class="mb-3">
+          <h3 class="text-base font-bold text-slate-900">Structural Comparison: Classical Selberg Class vs. FPRS Axioms vs. GLₙ(𝔸_ℚ) Automorphic Origin</h3>
+          <p class="text-xs text-slate-500 mt-0.5">How tightening the five structural invariants aligns analytic <span class="math-font">L</span>-functions with local-global harmonic analysis on <span class="math-font">GLₙ(𝔸_ℚ)</span>.</p>
+        </div>
+        <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[780px]">
+          <thead>
+            <tr class="border-b-2 border-slate-200 bg-slate-100 text-slate-800">
+              <th class="py-2.5 px-3 font-bold">Structural Invariant</th>
+              <th class="py-2.5 px-3 font-bold text-amber-800">Classical Selberg Class (𝒮)</th>
+              <th class="py-2.5 px-3 font-bold text-sky-800">FPRS Balanced Analytic Axioms</th>
+              <th class="py-2.5 px-3 font-bold text-indigo-800">GLₙ(𝔸_ℚ) Automorphic Origin</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-3 font-semibold text-slate-900">1. Archimedean Γ-Factors &amp; Degree</td>
+              <td class="py-3 px-3"><span class="math-font">∏ Γ(λⱼs + μⱼ)</span> with arbitrary real <span class="math-font">λⱼ &gt; 0</span> and real <span class="math-font">Q &gt; 0</span>; integrality of <span class="math-font">d = 2∑λⱼ</span> is an open conjecture.</td>
+              <td class="py-3 px-3">Integer conductor <span class="math-font">N ≥ 1</span>, integer degree <span class="math-font">d = d₁ + 2d₂</span>, canonical <span class="math-font">Γ_ℝ(s+μⱼ)</span> and <span class="math-font">Γ_ℂ(s+νₖ)</span> factors free of Legendre duplication.</td>
+              <td class="py-3 px-3">Archimedean Local Langlands over <span class="math-font">ℝ</span> (<span class="math-font">W_ℝ</span> splits solely into 1- and 2-dimensional irreducible representations).</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-3 font-semibold text-slate-900">2. Local Euler Product &amp; Bad Primes</td>
+              <td class="py-3 px-3"><span class="math-font">log L(s) = ∑ bₙ n⁻ˢ</span> supported on <span class="math-font">pᵏ</span> with <span class="math-font">bₙ ≪ n^θ (θ &lt; ½)</span>; permits infinite-degree local factors and arbitrary bad-prime degree.</td>
+              <td class="py-3 px-3"><span class="math-font">∏ₚ Fₚ(p⁻ˢ)⁻¹</span> with polynomial <span class="math-font">deg Fₚ = d</span> for <span class="math-font">p ∤ N</span>, drop <span class="math-font">dₚ ≤ d − 1</span> for <span class="math-font">p | N</span>, and tempered decay <span class="math-font">|α_{j,p}| = p^(−mⱼ/2)</span>.</td>
+              <td class="py-3 px-3">Unramified Satake parameters at <span class="math-font">p ∤ N</span>; Bernstein–Zelevinsky Steinberg segments &amp; inertia invariants at ramified <span class="math-font">p | N</span>.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-3 font-semibold text-slate-900">3. Vertical Shift Symmetry</td>
+              <td class="py-3 px-3">Entire elements of <span class="math-font">𝒮</span> remain in <span class="math-font">𝒮</span> under <span class="math-font">s ↦ s + i·t₀</span> (<span class="math-font">t₀ ∈ ℝ</span>), creating continuous 1-parameter shift families.</td>
+              <td class="py-3 px-3">Enforces the <strong>Balanced Condition</strong> <span class="math-font">Im(∑μⱼ + ∑(2νₖ + 1)) = 0</span>, selecting a unique vertical representative.</td>
+              <td class="py-3 px-3">Normalizes determinant twists <span class="math-font">π ⊗ |det|^(i·t₀)</span> so the global central character <span class="math-font">ω_π</span> is trivial on <span class="math-font">ℝ₊</span>.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-3 font-semibold text-slate-900">4. Central Character Coupling</td>
+              <td class="py-3 px-3">Absent; top-degree local Euler coefficients and archimedean spectral phases are completely uncoupled.</td>
+              <td class="py-3 px-3">Dirichlet character <span class="math-font">χ (mod N)</span> fixes both <span class="math-font">z^d</span> term <span class="math-font">(−1)^d χ(p)</span> in <span class="math-font">Fₚ(z)</span> and parity <span class="math-font">χ(−1) = (−1)^(∑μⱼ + ∑(2νₖ+1))</span>.</td>
+              <td class="py-3 px-3">Idelic central character <span class="math-font">ω_π</span> on <span class="math-font">GL_d(𝔸_ℚ)</span> satisfying global product compatibility <span class="math-font">ω_{π,∞}(−1) = ∏ₚ ω_{π,p}(−1)</span>.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-3 font-semibold text-slate-900">5. Ramanujan / Temperedness</td>
+              <td class="py-3 px-3">Hard-coded at entry via <span class="math-font">aₙ ≪_ε n^ε</span> (<span class="math-font">θ = 0</span>), leaving general <span class="math-font">GLₙ (n ≥ 3)</span> cusp forms unverified / excluded unconditionally.</td>
+              <td class="py-3 px-3">Decoupled into a <strong>Base Analytic Class</strong> (<span class="math-font">θ &lt; ½</span>, admitting <span class="math-font">GLₙ</span> unconditionally) plus modular <strong>Tempered</strong> &amp; <strong>Algebraic</strong> layers.</td>
+              <td class="py-3 px-3">Separates proven partial bounds (Luo–Rudnick–Sarnak, Kim–Sarnak, Rankin–Selberg <span class="math-font">L²</span>) from the conjectural tempered spectrum.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 2: LOCAL GL(n) ANATOMY (SATAKE, BAD PRIMES & ARCHIMEDEAN)      -->
+    <!-- ===================================================================== -->
+    <section id="tab2" class="tab-panel hidden space-y-6">
+      <div class="acad-card rounded-2xl p-5">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Module 2 • Local-Global Representation Invariants</span>
+        <h2 class="text-lg font-bold text-slate-900 mt-0.5">Local GL(n) Anatomy: Satake Parameters, Bad-Prime Segments &amp; Archimedean Canonicalization</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+          Explore the local Euler polynomial <span class="math-font text-sky-800">Fₚ(z) = ∏_{j=1}^{dₚ} (1 − α_{j,p} z) = 1 − aₚ z + … + (−1)^d χ(p) z^d</span>. Switch between an <strong>Unramified Good Prime (<span class="math-font">p ∤ N</span>)</strong> with determinant lock <span class="math-font">∏ α_{j,p} = χ(p)</span> and a <strong>Ramified Bad Prime (<span class="math-font">p | N</span>)</strong> governed by Bernstein–Zelevinsky decay <span class="math-font">|α_{j,p}| = p^(−mⱼ/2)</span>.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Controls -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="acad-card rounded-2xl p-5 space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="m2Degree" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Degree d of GL(d)</label>
+                <select id="m2Degree" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono text-slate-900 focus:border-sky-600 focus:outline-none">
+                  <option value="1">d = 1 (GL₁)</option>
+                  <option value="2">d = 2 (GL₂)</option>
+                  <option value="3" selected>d = 3 (GL₃)</option>
+                  <option value="4">d = 4 (GL₄)</option>
+                </select>
+              </div>
+              <div>
+                <label for="m2Prime" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Prime p</label>
+                <select id="m2Prime" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono text-slate-900 focus:border-sky-600 focus:outline-none">
+                  <option value="2">p = 2</option>
+                  <option value="3" selected>p = 3</option>
+                  <option value="5">p = 5</option>
+                  <option value="7">p = 7</option>
+                  <option value="11">p = 11</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Mode Toggle -->
+            <div>
+              <span class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Local Ramification Regime</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btnUnramified" class="rounded-xl border border-sky-600 bg-sky-50 px-3 py-2.5 text-xs font-bold text-sky-900 shadow-sm transition">
+                  Unramified Good Prime
+                  <span class="block text-[11px] font-mono font-normal text-sky-700">p ∤ N • dₚ = d, |χ(p)| = 1</span>
+                </button>
+                <button id="btnRamified" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+                  Ramified Bad Prime
+                  <span class="block text-[11px] font-mono font-normal text-slate-500">p | N • dₚ ≤ d−1, χ(p) = 0</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Unramified Controls -->
+            <div id="m2UnramifiedControls" class="space-y-3.5 rounded-xl border border-sky-200 bg-sky-50/50 p-4">
+              <div>
+                <label for="m2ChiPhase" class="block text-xs font-semibold text-slate-800 mb-1">Central Character Value <span class="math-font text-sky-800">χ(p) = ∏_{j=1}^d α_{j,p}</span></label>
+                <select id="m2ChiPhase" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono text-slate-900">
+                  <option value="0">χ(p) = +1 (trivial / principal phase 0°)</option>
+                  <option value="180">χ(p) = −1 (quadratic character phase 180°)</option>
+                  <option value="90">χ(p) = +i (quartic character phase 90°)</option>
+                  <option value="120">χ(p) = exp(2πi/3) (cubic character phase 120°)</option>
+                </select>
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <label for="m2RadialDef" class="font-semibold text-slate-800">Untempered Radial Deformation <span class="math-font text-amber-700">θ_def</span> (<span class="math-font">r = p^{θ_def}, 1/r</span>)</label>
+                  <span id="m2RadialVal" class="math-font font-bold text-emerald-700">0.00 (Tempered |α|=1)</span>
+                </div>
+                <input id="m2RadialDef" type="range" min="0.00" max="0.49" step="0.01" value="0.00" class="w-full" />
+                <p class="text-[11px] text-slate-600">
+                  Deforms complementary pair <span class="math-font">(α₁, α₂)</span> to radii <span class="math-font">(p^{θ_def}, p^{−θ_def})</span> when <span class="math-font">d ≥ 2</span>, preserving <span class="math-font">∏ α_{j,p} = χ(p)</span>. LRS bound: <span id="m2LRSText" class="math-font font-semibold text-purple-700">θ_LRS = 0.400</span>.
+                </p>
+              </div>
+            </div>
+
+            <!-- Ramified Controls (Bernstein-Zelevinsky Explorer) -->
+            <div id="m2RamifiedControls" class="hidden space-y-3.5 rounded-xl border border-amber-300 bg-amber-50/60 p-4">
+              <div class="flex items-center justify-between">
+                <label for="m2Dp" class="text-xs font-bold text-amber-950">Surviving Degree <span class="math-font">dₚ ≤ d − 1</span></label>
+                <select id="m2Dp" class="rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs font-mono text-slate-900"></select>
+              </div>
+              <p class="text-[11px] text-slate-700 leading-relaxed">
+                Since <span class="math-font font-semibold text-amber-900">p | N ⟹ χ(p) = 0</span>, the top coefficient <span class="math-font">(−1)^d χ(p) z^d</span> vanishes automatically! Each surviving root corresponds to a Steinberg/square-integrable segment of length <span class="math-font">mⱼ + 1</span> with <span class="math-font font-semibold text-sky-800">|α_{j,p}| = p^(−mⱼ/2)</span> and <span class="math-font">∑ mⱼ ≤ d − dₚ</span>:
+              </p>
+              <div id="m2SegmentsList" class="space-y-2"></div>
+              <div id="m2BZBudgetStatus" class="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-mono text-emerald-900"></div>
+            </div>
+
+            <!-- Satake Angle Control -->
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <label for="m2Phase" class="font-semibold text-slate-800">Primary Satake Angle <span class="math-font text-sky-700">φ₁</span></label>
+                <span id="m2PhaseVal" class="math-font font-bold text-sky-700">35°</span>
+              </div>
+              <input id="m2Phase" type="range" min="0" max="360" step="1" value="35" class="w-full" />
+            </div>
+          </div>
+
+          <!-- Archimedean Signature & Legendre De-Duplication Inspector -->
+          <div class="acad-card rounded-2xl p-5 space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-800">Archimedean Signature &amp; Legendre De-Duplication</h3>
+              <span class="rounded bg-indigo-50 border border-indigo-200 px-2 py-0.5 text-[11px] font-mono text-indigo-800">d₁ + 2d₂ = d</span>
+            </div>
+
+            <div>
+              <label for="m2ArchSig" class="block text-xs font-semibold text-slate-700 mb-1">Canonical Signature <span class="math-font">(d₁, d₂)</span> for <span class="math-font">Γ_ℝ(s+μⱼ)</span> &amp; <span class="math-font">Γ_ℂ(s+νₖ)</span>:</label>
+              <select id="m2ArchSig" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono text-slate-900"></select>
+            </div>
+
+            <div id="m2ArchParityBox" class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-3 text-xs text-slate-800 space-y-1.5 leading-relaxed"></div>
+
+            <div id="m2LegendreBox" class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] text-slate-600 leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Complex Plane Canvas & Live Local Euler Factor -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="acad-card rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Complex Satake Plane for <span class="math-font text-sky-700">α_{j,p}</span></h3>
+                <p class="text-xs text-slate-500">Hover over any plotted root <span class="math-font">α_{j,p}</span> to inspect exact modulus, argument, and local segment data.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono text-slate-700">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>|α|=1 (Tempered)</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-2 rounded-sm bg-purple-500/25 border border-purple-500 inline-block"></span>LRS Annulus</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-rose-500 inline-block"></span>p^(1/2) Barrier</span>
+              </div>
+            </div>
+
+            <div class="relative w-full h-[380px] sm:h-[430px] rounded-xl bg-slate-950 border border-slate-800 overflow-hidden shadow-inner">
+              <canvas id="satakeCanvas" class="w-full h-full"></canvas>
+            </div>
+          </div>
+
+          <!-- Expanded Polynomial & Local Euler Factor L_p(s) -->
+          <div class="acad-card rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Live Local Euler Polynomial <span class="math-font text-sky-700">Fₚ(z)</span> &amp; Factor <span class="math-font text-indigo-700">Lₚ(s) = Fₚ(p⁻ˢ)⁻¹</span></h4>
+              <span id="m2ChiBadge" class="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-0.5 text-xs font-mono font-semibold text-emerald-800">det = χ(p)</span>
+            </div>
+
+            <div id="m2PolyFormula" class="rounded-xl border border-slate-200 bg-slate-900 p-3.5 font-mono text-xs sm:text-sm text-sky-200 overflow-x-auto"></div>
+            <div id="m2EulerFactorFormula" class="rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-800 overflow-x-auto"></div>
+            <div id="m2RootsTable" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 3: CONVERSE THEOREMS & RANKIN-SELBERG DUETS                    -->
+    <!-- ===================================================================== -->
+    <section id="tab3" class="tab-panel hidden space-y-6">
+      <div class="acad-card rounded-2xl p-5">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-purple-700">Module 3 • Functorial Closure &amp; Automorphic Reconstruction</span>
+        <h2 class="text-lg font-bold text-slate-900 mt-0.5">Converse Theorems &amp; Rankin–Selberg "Duets" (<span class="math-font">GL(n) × GL(m) → GL(n·m)</span>)</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+          Even when a single function <span class="math-font text-slate-900">L(s)</span> passes every local and archimedean FPRS axiom, a solo functional equation cannot force <span class="math-font text-slate-900">GLₙ(𝔸_ℚ)</span> automorphy once <span class="math-font font-semibold text-purple-800">n ≥ 3</span>. Inspect the twisting architecture dictated by Converse Theorems and simulate pairwise Satake tensor products below.
+        </p>
+      </div>
+
+      <!-- Part 1: Target Group Selector GL(n) & Converse Architecture Diagram -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 acad-card rounded-2xl p-5 space-y-4">
+          <div>
+            <span class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Select Target Automorphic Group GL(n):</span>
+            <div class="grid grid-cols-6 gap-2">
+              <button data-n="1" class="m3-n-btn rounded-xl border border-slate-300 bg-white py-2 text-sm font-mono font-bold text-slate-700 hover:bg-slate-50">n=1</button>
+              <button data-n="2" class="m3-n-btn rounded-xl border border-slate-300 bg-white py-2 text-sm font-mono font-bold text-slate-700 hover:bg-slate-50">n=2</button>
+              <button data-n="3" class="m3-n-btn rounded-xl border border-slate-300 bg-white py-2 text-sm font-mono font-bold text-slate-700 hover:bg-slate-50">n=3</button>
+              <button data-n="4" class="m3-n-btn preset-active rounded-xl border border-sky-600 bg-sky-50 py-2 text-sm font-mono font-bold text-sky-900">n=4</button>
+              <button data-n="5" class="m3-n-btn rounded-xl border border-slate-300 bg-white py-2 text-sm font-mono font-bold text-slate-700 hover:bg-slate-50">n=5</button>
+              <button data-n="6" class="m3-n-btn rounded-xl border border-slate-300 bg-white py-2 text-sm font-mono font-bold text-slate-700 hover:bg-slate-50">n=6</button>
+            </div>
+          </div>
+
+          <div id="m3TheoremCard" class="rounded-xl border border-purple-200 bg-purple-50/70 p-4 space-y-2 text-xs sm:text-sm text-slate-800 leading-relaxed"></div>
+
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700 space-y-1.5 leading-relaxed">
+            <div class="font-bold text-slate-900">Why Single-Function Axioms Hit a Wall for n ≥ 3</div>
+            <p>
+              Reconstructing an automorphic function on <span class="math-font">GLₙ(ℚ)\GLₙ(𝔸_ℚ)</span> from Fourier–Whittaker coefficients requires invariance across generators of <span class="math-font">GLₙ(ℚ)</span> beyond the mirabolic subgroup. Twisting <span class="math-font">L(s, π × τ)</span> against cuspidal <span class="math-font">τ</span> on <span class="math-font">GL_m</span> (<span class="math-font">1 ≤ m ≤ n − 2</span>) supplies the missing analytic projections—implying that an automorphy-forcing definition must axiomatize a <strong>tensor-closed ecosystem</strong> of <span class="math-font">L</span>-functions.
+            </p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 acad-card rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Converse-Theorem Twisting Architecture for <span id="m3ArchTitleGL" class="math-font text-purple-700">GL(4)</span></h3>
+              <p class="text-xs text-slate-500">Hover over any node in the diagram to inspect its exact role in the reconstruction proof.</p>
+            </div>
+            <span id="m3TwistBadge" class="rounded-full border border-purple-300 bg-purple-50 px-3 py-0.5 text-xs font-mono font-semibold text-purple-800">Cogdell–Piatetski-Shapiro</span>
+          </div>
+          <div class="relative w-full h-[310px] sm:h-[340px] rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+            <canvas id="converseNetCanvas" class="w-full h-full"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part 2: Rankin-Selberg Tensor Duet Simulator -->
+      <div class="acad-card rounded-2xl p-5 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Interactive Rankin–Selberg Tensor Duet Simulator: <span class="math-font text-sky-700">GL(n)</span> × <span class="math-font text-emerald-700">GL(m)</span> → <span class="math-font text-amber-700">GL(n·m)</span></h3>
+            <p class="text-xs text-slate-600 mt-0.5">
+              At every unramified prime <span class="math-font">p</span>, the <span class="math-font">n</span> Satake parameters <span class="math-font">{αⱼ}</span> of candidate <span class="math-font">π</span> multiply pairwise with the <span class="math-font">m</span> parameters <span class="math-font">{βₖ}</span> of partner <span class="math-font">τ</span> to form <span class="math-font">n·m</span> joint eigenvalues <span class="math-font">{αⱼ · βₖ}</span>.
+            </p>
+          </div>
+          <div id="m3DuetDegreeBadge" class="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-mono font-bold text-amber-900 shrink-0">
+            Joint Local Degree: n · m = 3 × 2 = 6
+          </div>
+        </div>
+
+        <!-- Duet Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label for="duetN" class="block text-xs font-bold text-slate-700 mb-1">Candidate π Degree <span class="math-font text-sky-700">n ∈ {1..4}</span></label>
+            <select id="duetN" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-mono text-slate-900">
+              <option value="1">n = 1 (GL₁ candidate)</option>
+              <option value="2">n = 2 (GL₂ candidate)</option>
+              <option value="3" selected>n = 3 (GL₃ candidate)</option>
+              <option value="4">n = 4 (GL₄ candidate)</option>
+            </select>
+          </div>
+          <div>
+            <label for="duetM" class="block text-xs font-bold text-slate-700 mb-1">Twisting Partner τ Degree <span class="math-font text-emerald-700">m ∈ {1..3}</span></label>
+            <select id="duetM" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-mono text-slate-900">
+              <option value="1">m = 1 (GL₁ Dirichlet χ)</option>
+              <option value="2" selected>m = 2 (GL₂ cusp form)</option>
+              <option value="3">m = 3 (GL₃ cusp form)</option>
+            </select>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="duetRotA" class="font-semibold text-slate-700">Candidate Phases <span class="math-font text-sky-700">{αⱼ}</span></label>
+              <span id="duetRotAVal" class="font-mono font-bold text-sky-700">25°</span>
+            </div>
+            <input id="duetRotA" type="range" min="0" max="360" step="1" value="25" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="duetRotB" class="font-semibold text-slate-700">Partner Phases <span class="math-font text-emerald-700">{βₖ}</span></label>
+              <span id="duetRotBVal" class="font-mono font-bold text-emerald-700">40°</span>
+            </div>
+            <input id="duetRotB" type="range" min="0" max="360" step="1" value="40" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Three Synchronized Unit-Circle Wheels -->
+        <div class="relative w-full h-[290px] sm:h-[320px] rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+          <canvas id="duetCirclesCanvas" class="w-full h-full"></canvas>
+        </div>
+
+        <!-- Live Trace Identity & Twisted Functional Equation Readout -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+          <div id="m3TraceReadout" class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-slate-800 space-y-1"></div>
+          <div class="rounded-xl border border-purple-200 bg-purple-50/60 p-3.5 text-slate-800 space-y-1">
+            <div class="font-bold text-purple-900 uppercase tracking-wider text-[11px] font-sans">Required Twisted Functional Equation</div>
+            <div class="text-purple-950 font-semibold">Λ(s, π × τ) = ε(π × τ) · conj(Λ)(1 − s, π × τ)</div>
+            <div class="text-[11px] font-sans text-slate-600">Must extend holomorphically (for <span class="math-font">τ ≇ π̃</span>) and remain bounded in vertical strips across all cuspidal twisting partners <span class="math-font">τ</span>.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 4: EXPLICIT FORMULAS & BOOKER'S GL(3) WAVE SURGERY             -->
+    <!-- ===================================================================== -->
+    <section id="tab4" class="tab-panel hidden space-y-6">
+      <div class="acad-card rounded-2xl p-5">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Module 4 • Distributional Fourier Duality &amp; Forbidden Degrees</span>
+        <h2 class="text-lg font-bold text-slate-900 mt-0.5">Explicit Formulas &amp; Booker's GL(3) Distributional Wave Surgery</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+          Instead of postulating a meromorphic function on <span class="math-font">ℂ</span> upfront, <strong>Andrew Booker (2015)</strong> defines an <span class="math-font">L</span>-datum <span class="math-font text-slate-900">F = (f, K, m)</span> directly as an explicit-formula wave balance between prime-power impulses and zero frequencies—unlocking unconditional algebraic surgeries on <span class="math-font text-slate-900">GL₃(𝔸_ℚ)</span>.
+        </p>
+      </div>
+
+      <!-- PART A: Explicit-Formula Wave Interference Synthesizer -->
+      <div class="acad-card rounded-2xl p-5 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Part A • Explicit-Formula Wave Interference Synthesizer</span>
+            <h3 class="text-base font-bold text-slate-900 mt-0.5">Synthesizing Prime-Power Impulses from the First 50 Non-Trivial Zeros of ζ(s)</h3>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Superimpose <span class="math-font">N</span> smooth cosine waves <span class="math-font">cos(γₖ x)</span> to watch destructive cancellation silence composite numbers (<span class="math-font">ln 6, ln 10, ln 12, ln 14, ln 15</span>) while constructive interference locks onto primes and prime powers (<span class="math-font">x = ln pᵏ</span>).
+            </p>
+          </div>
+          <!-- Live KPIs -->
+          <div class="flex flex-wrap gap-2 text-xs font-mono shrink-0">
+            <div class="rounded-xl border border-slate-200 bg-slate-100 px-3 py-1.5 text-slate-800">
+              Active Zeros N: <span id="kpiZeroCount" class="font-bold text-sky-700">30</span>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-100 px-3 py-1.5 text-slate-800">
+              Cutoff: <span id="kpiMaxGamma" class="font-bold text-indigo-700">γ₃₀ = 101.32</span>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-100 px-3 py-1.5 text-slate-800">
+              RMS Residual: <span id="kpiRMS" class="font-bold text-emerald-700">0.000</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Controls -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1.5">
+            <div class="flex justify-between text-xs">
+              <label for="wZerosN" class="font-semibold text-slate-800">1. Active Zero Waves <span class="math-font text-sky-700">N</span></label>
+              <span id="wZerosNVal" class="math-font font-bold text-sky-700">30</span>
+            </div>
+            <input id="wZerosN" type="range" min="1" max="50" step="1" value="30" class="w-full" />
+            <p class="text-[11px] text-slate-500">Superimposes exact frequencies <span class="math-font">γ₁ … γ_N</span> (from <span class="math-font">14.13</span> up to <span class="math-font">143.11</span>).</p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1.5">
+            <div class="flex justify-between text-xs">
+              <label for="wSigma" class="font-semibold text-slate-800">2. Gaussian Test-Window Width <span class="math-font text-indigo-700">σ</span></label>
+              <span id="wSigmaVal" class="math-font font-bold text-indigo-700">0.042</span>
+            </div>
+            <input id="wSigma" type="range" min="0.025" max="0.100" step="0.005" value="0.042" class="w-full" />
+            <p class="text-[11px] text-slate-500">Controls test-function width <span class="math-font">g_σ(x)</span> and spectral damping <span class="math-font">exp(−½σ²γ²)</span>.</p>
+          </div>
+
+          <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-3.5 space-y-1.5">
+            <div class="flex justify-between text-xs">
+              <label for="wDeltaBeta" class="font-semibold text-rose-900">3. Off-Critical-Line Shift <span class="math-font text-rose-700">Δβ</span></label>
+              <span id="wDeltaBetaVal" class="math-font font-bold text-emerald-700">0.00 (On Re(s)=½)</span>
+            </div>
+            <input id="wDeltaBeta" type="range" min="0.00" max="0.35" step="0.01" value="0.00" class="w-full" />
+            <p class="text-[11px] text-rose-800/80">Shifts first pair to <span class="math-font">(½ ± Δβ) + iγ₁</span>, scaling its wave by <span class="math-font">cosh(Δβ·x)</span>!</p>
+          </div>
+        </div>
+
+        <!-- Primary High-DPI Chart -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-slate-800">Logarithmic Timeline <span class="math-font text-sky-700">x = ln(n) ∈ [0.45, 2.70]</span> (Hover for interactive crosshair readout)</span>
+            <div class="flex flex-wrap items-center gap-4 font-mono text-[11px] text-slate-700">
+              <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 bg-sky-400 inline-block"></span>Zero-Wave Sum W(x)</span>
+              <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 border-b-2 border-dashed border-amber-400 inline-block"></span>Target Prime Impulses P(x)</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400 inline-block"></span>Composites (6, 10, 12, 14, 15)</span>
+            </div>
+          </div>
+          <div class="relative w-full h-[350px] sm:h-[390px] rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+            <canvas id="waveMainCanvas" class="w-full h-full"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART B: Booker's Unconditional GL(3) Odd-Order Zeros Proof Simulator -->
+      <div class="acad-card rounded-2xl p-5 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Part B • Booker's Unconditional GL(3) Odd-Order Zeros Proof Simulator</span>
+            <h3 class="text-base font-bold text-slate-900 mt-0.5">Square-Root Surgery <span class="math-font text-emerald-700">(f, K, m) ↦ (f/2, K/2, m/2)</span> &amp; The Forbidden Degree Gap <span class="math-font text-rose-700">(1, 5/3)</span></h3>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Assume for contradiction that a cuspidal <span class="math-font">GL(3)</span> <span class="math-font">L</span>-function has only <em>finitely many</em> zeros of odd order (<span class="math-font">k_odd</span>). Compare what happens when we halve the datum into <span class="math-font">√L</span> in classical complex analysis versus Booker's distributional framework!
+            </p>
+          </div>
+
+          <!-- Controls: Datum Mode Toggle & k_odd Selector -->
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <div>
+              <label for="m4Kodd" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Hypothetical Odd Zeros k_odd</label>
+              <select id="m4Kodd" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono font-semibold text-slate-900">
+                <option value="0">k_odd = 0 (all zeros even)</option>
+                <option value="1">k_odd = 1 odd-order zero</option>
+                <option value="3" selected>k_odd = 3 odd-order zeros</option>
+                <option value="5">k_odd = 5 odd-order zeros</option>
+              </select>
+            </div>
+
+            <div>
+              <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Datum Operation</span>
+              <button id="btnSqrtSurgery" class="rounded-xl border border-emerald-600 bg-emerald-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700">
+                Apply √L Surgery: (f/2, K/2, m/2) [d = 1.5]
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side-by-Side Visual Panels: Classical s-Plane vs Booker's Degree Spectrum -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Left Visual Panel: Classical Complex s-Plane -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-xs sm:text-sm font-bold text-slate-900">1. Classical Complex s-Plane (<span class="math-font">Selberg / FPRS</span>)</h4>
+                <p class="text-[11px] text-slate-500">Single-valued meromorphicity vs. branch cuts radiating from odd zeros</p>
+              </div>
+              <span id="m4ClassicalBadge" class="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-amber-800">d = 3.00 • Entire</span>
+            </div>
+            <div class="relative w-full h-[250px] rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+              <canvas id="sPlaneCanvas" class="w-full h-full"></canvas>
+            </div>
+            <p id="m4ClassicalCaption" class="text-xs text-slate-700 leading-relaxed"></p>
+          </div>
+
+          <!-- Right Visual Panel: Booker's Distributional Degree Spectrum [0, 3] -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-xs sm:text-sm font-bold text-slate-900">2. Booker's Distributional Degree Spectrum <span class="math-font">[0, 3]</span></h4>
+                <p class="text-[11px] text-slate-500">Kaczorowski–Perelli / Booker Forbidden Gap <span class="math-font">(1, 5/3) ≈ (1.00, 1.67)</span></p>
+              </div>
+              <span id="m4BookerBadge" class="rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-emerald-800">Valid L-Datum (d = 3.00)</span>
+            </div>
+            <div class="relative w-full h-[250px] rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+              <canvas id="degreeAxisCanvas" class="w-full h-full"></canvas>
+            </div>
+            <p id="m4BookerCaption" class="text-xs text-slate-700 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white mt-10 py-5 text-center text-xs text-slate-500">
+    Analytic Axioms of L-Functions &amp; GL(n) Automorphy Explorer • Selberg (1989) • Cogdell &amp; Piatetski-Shapiro • Farmer–Pitale–Ryan–Schmidt (FPRS) • Andrew Booker (2015)
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- SELF-CONTAINED JAVASCRIPT ENGINE                                        -->
+  <!-- ======================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -----------------------------------------------------------------------
+      // SHARED UTILITIES: HIGH-DPI CANVAS, TOOLTIP & REFERENCE DRAWER
+      // -----------------------------------------------------------------------
+      const tooltipEl = document.getElementById('canvasTooltip');
+
+      function showTooltip(clientX, clientY, htmlContent) {
+        tooltipEl.innerHTML = htmlContent;
+        tooltipEl.classList.remove('hidden');
+        const pad = 14;
+        const rect = tooltipEl.getBoundingClientRect();
+        let left = clientX + pad;
+        let top = clientY + pad;
+        if (left + rect.width > window.innerWidth - 10) {
+          left = clientX - rect.width - pad;
+        }
+        if (top + rect.height > window.innerHeight - 10) {
+          top = clientY - rect.height - pad;
+        }
+        tooltipEl.style.left = Math.max(8, left) + 'px';
+        tooltipEl.style.top = Math.max(8, top) + 'px';
+      }
+
+      function hideTooltip() {
+        tooltipEl.classList.add('hidden');
+      }
+
+      function setupRetinaCanvas(canvas) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(10, Math.floor(rect.width));
+        const h = Math.max(10, Math.floor(rect.height));
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      // Quick-Reference Drawer Toggle
+      const btnToggleRef = document.getElementById('btnToggleRef');
+      const quickRefDrawer = document.getElementById('quickRefDrawer');
+      btnToggleRef.addEventListener('click', () => {
+        const isHidden = quickRefDrawer.classList.contains('hidden');
+        quickRefDrawer.classList.toggle('hidden');
+        document.getElementById('refToggleText').textContent = isHidden
+          ? 'Hide Reference Drawer'
+          : 'Core Invariants Reference';
+      });
+
+      // Top Navigation Bar Switching
+      let currentTab = 'tab1';
+      const navTabs = document.querySelectorAll('.nav-tab');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      navTabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          currentTab = target;
+          navTabs.forEach((b) => b.classList.remove('nav-tab-active'));
+          btn.classList.add('nav-tab-active');
+          tabPanels.forEach((p) => {
+            if (p.id === target) p.classList.remove('hidden');
+            else p.classList.add('hidden');
+          });
+          hideTooltip();
+          requestAnimationFrame(redrawActiveTabCanvases);
+        });
+      });
+
+      function redrawActiveTabCanvases() {
+        if (currentTab === 'tab2') drawSatakeCanvas();
+        if (currentTab === 'tab3') {
+          drawConverseNetwork();
+          drawDuetCircles();
+        }
+        if (currentTab === 'tab4') {
+          drawWaveSynthesizer();
+          drawSurgeryVisuals();
+        }
+      }
+
+      window.addEventListener('resize', () => {
+        requestAnimationFrame(redrawActiveTabCanvases);
+      });
+
+      // -----------------------------------------------------------------------
+      // MODULE 1: AXIOM AUDITOR (SELBERG vs. FPRS vs. BOOKER)
+      // -----------------------------------------------------------------------
+      const PRESETS = [
+        {
+          id: 'zeta',
+          title: 'Riemann Zeta ζ(s) [GL(1)]',
+          subtitle: 'd = 1.0, (1,0), N = 1, θ = 0.00, pole at s = 1',
+          d: 1.0,
+          sigText: 'N = 1 • (1,0)',
+          theta: 0.00,
+          t0: 0.0,
+          coupled: true,
+          l2: true,
+          branch: false,
+          algebraic: true,
+          poleAtOne: true,
+          note: '<strong>Riemann Zeta Function ζ(s) [GL(1)]:</strong> The unique primitive analytic <span class="math-font">L</span>-function with a simple pole at <span class="math-font">s = 1</span>. With integer signature <span class="math-font">(1,0)</span>, conductor <span class="math-font">N = 1</span>, and <span class="math-font">θ = 0.00</span>, it is unconditionally <strong>ACCEPTED</strong> in the Selberg Class <span class="math-font">𝒮</span>, the FPRS Tempered &amp; Algebraic classes, and Booker\'s Distributional <span class="math-font">L</span>-Data.'
+        },
+        {
+          id: 'delta',
+          title: 'Ramanujan Delta L(s, Δ) [GL(2) Weight-12]',
+          subtitle: 'd = 2.0, (0,1), N = 1, θ = 0.00 (Deligne)',
+          d: 2.0,
+          sigText: 'N = 1 • (0,1)',
+          theta: 0.00,
+          t0: 0.0,
+          coupled: true,
+          l2: true,
+          branch: false,
+          algebraic: true,
+          poleAtOne: false,
+          note: '<strong>Ramanujan Delta L(s, Δ) [GL(2) Weight-12 Cusp Form]:</strong> Because Deligne proved the full Ramanujan bound (<span class="math-font">θ = 0.00</span>) for holomorphic modular forms, <span class="math-font">L(s, Δ)</span> qualifies unconditionally across all three frameworks—including the FPRS <strong>Base</strong>, <strong>Tempered</strong>, and <strong>Algebraic/Arithmetic</strong> layers.'
+        },
+        {
+          id: 'gl3_maass',
+          title: 'General GL(3) Maass Cusp Form L(s, π₃)',
+          subtitle: 'd = 3.0, (3,0), N = 1, θ = 0.357 (Unconditional)',
+          d: 3.0,
+          sigText: 'N = 1 • (3,0)',
+          theta: 0.36,
+          thetaExact: 0.357,
+          t0: 0.0,
+          coupled: true,
+          l2: true,
+          branch: false,
+          algebraic: false,
+          poleAtOne: false,
+          note: '<strong>General GL(3) Maass Cusp Form L(s, π₃) [Unconditional Status — The Crucial Split]:</strong> Full Ramanujan (<span class="math-font">θ = 0</span>) remains unproven on <span class="math-font">GL(3)</span>; unconditionally we only have Kim–Sarnak (<span class="math-font">θ ≤ 5/14 ≈ 0.357</span>) and Luo–Rudnick–Sarnak (<span class="math-font">θ ≤ 0.40</span>). Consequently, <span class="math-font">L(s, π₃)</span> is <strong>UNVERIFIED / EXCLUDED unconditionally from the Selberg Class 𝒮</strong>, yet <strong>ACCEPTED unconditionally</strong> in the <strong>FPRS Base Analytic Class</strong> (which decouples temperedness) and as a <strong>Booker Distributional L-Datum</strong> (via proven Rankin–Selberg <span class="math-font">L²</span> average bounds)!'
+        },
+        {
+          id: 'shifted',
+          title: 'Vertically Shifted Entire L(s + i·t₀)',
+          subtitle: 'd = 2.0, N = 1, θ = 0.00, shift t₀ = 3.5',
+          d: 2.0,
+          sigText: 'N = 1 • (0,1) shifted',
+          theta: 0.00,
+          t0: 3.5,
+          coupled: true,
+          l2: true,
+          branch: false,
+          algebraic: false,
+          poleAtOne: false,
+          note: '<strong>Vertically Shifted Entire L-Function L(s + 3.5i):</strong> Every axiom of the Selberg Class <span class="math-font">𝒮</span> is invariant under vertical shifts <span class="math-font">s ↦ s + i·t₀</span> of entire <span class="math-font">L</span>-functions, smearing one discrete automorphic representation into a continuous 1-parameter family. FPRS eliminates this pathology via the <strong>Balanced Axiom</strong> <span class="math-font">Im(∑μⱼ + ∑(2νₖ + 1)) = 0</span>.'
+        },
+        {
+          id: 'frankenstein',
+          title: "'Frankenstein' Fractional-Degree [d = 2.7]",
+          subtitle: 'd = 2.7 (non-integer Γ-sum), N = 1, uncoupled',
+          d: 2.7,
+          sigText: 'N = 1 • non-integer Γ',
+          theta: 0.00,
+          t0: 0.0,
+          coupled: false,
+          l2: true,
+          branch: false,
+          algebraic: false,
+          poleAtOne: false,
+          note: '<strong>"Frankenstein" Fractional-Degree Candidate [d = 2.7]:</strong> Selberg\'s raw archimedean axiom permits arbitrary positive multipliers <span class="math-font">λⱼ &gt; 0</span>, so <span class="math-font">d = 2∑λⱼ = 2.7</span> is permitted <em>a priori</em> (ruling it out is the open Selberg Degree Conjecture). FPRS rejects it immediately by restricting factors to <span class="math-font">Γ_ℝ</span> and <span class="math-font">Γ_ℂ</span> (<span class="math-font">d = d₁ + 2d₂ ∈ ℤ</span>).'
+        },
+        {
+          id: 'bad_prime_impostor',
+          title: 'Uncoupled Bad-Prime Impostor [p | N]',
+          subtitle: 'd = 2.0, N = 11, no degree drop at p = 11',
+          d: 2.0,
+          sigText: 'N = 11 • bad p=11 uncoupled',
+          theta: 0.00,
+          t0: 0.0,
+          coupled: false,
+          l2: true,
+          branch: false,
+          algebraic: false,
+          poleAtOne: false,
+          note: '<strong>Uncoupled Bad-Prime Impostor [N = 11, p | N without degree drop]:</strong> At ramified prime <span class="math-font">p = 11 | N</span>, this candidate keeps a degree-2 Euler polynomial instead of dropping to <span class="math-font">d₁₁ ≤ 1</span> when <span class="math-font">χ(11) = 0</span>. Selberg\'s generic Euler product bound permits this mismatch, whereas FPRS rejects it via <strong>Central Character &amp; Bad-Prime Coupling</strong>.'
+        },
+        {
+          id: 'booker_sqrt',
+          title: 'Booker Square-Root Surgery √L(s, π₃)',
+          subtitle: 'd = 1.5, θ = 0.357, finite half-integer zeros',
+          d: 1.5,
+          sigText: 'd = 1.5 • (f/2, K/2, m/2)',
+          theta: 0.36,
+          thetaExact: 0.357,
+          t0: 0.0,
+          coupled: false,
+          l2: true,
+          branch: true,
+          algebraic: false,
+          poleAtOne: false,
+          note: '<strong>Booker Square-Root Surgery √L(s, π₃) [d = 1.5, finite odd zeros]:</strong> Rejected immediately by Selberg and FPRS (branch cuts destroy meromorphicity on <span class="math-font">ℂ</span>, plus non-integer degree <span class="math-font">1.5</span>). However, <span class="math-font">(f/2, K/2, m/2)</span> satisfies every entry axiom of a <strong>Booker Distributional L-Datum</strong>—landing directly inside the forbidden degree gap <span class="math-font">(1, 5/3)</span> to trigger Booker\'s unconditional contradiction proof!'
+        }
+      ];
+
+      const presetContainer = document.getElementById('presetButtonsContainer');
+      const ctrlDegree = document.getElementById('ctrlDegree');
+      const ctrlTheta = document.getElementById('ctrlTheta');
+      const ctrlShift = document.getElementById('ctrlShift');
+      const ctrlCoupled = document.getElementById('ctrlCoupled');
+      const ctrlL2 = document.getElementById('ctrlL2');
+      const ctrlBranch = document.getElementById('ctrlBranch');
+      const ctrlAlgebraic = document.getElementById('ctrlAlgebraic');
+      const ctrlPole = document.getElementById('ctrlPole');
+
+      let activePresetId = 'gl3_maass';
+      let exactThetaOverride = 0.357;
+
+      function renderPresetButtons() {
+        presetContainer.innerHTML = '';
+        PRESETS.forEach((p) => {
+          const btn = document.createElement('button');
+          const isAct = p.id === activePresetId;
+          btn.className = `rounded-xl border px-3 py-2.5 text-left transition ${
+            isAct
+              ? 'preset-active text-slate-900'
+              : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300 hover:bg-white'
+          }`;
+          btn.innerHTML = `
+            <div class="text-xs font-bold text-slate-900 truncate">${p.title}</div>
+            <div class="text-[11px] font-mono text-slate-500 truncate mt-0.5">${p.subtitle}</div>
+          `;
+          btn.addEventListener('click', () => loadPreset(p.id));
+          presetContainer.appendChild(btn);
+        });
+      }
+
+      function loadPreset(id) {
+        const p = PRESETS.find((x) => x.id === id);
+        if (!p) return;
+        activePresetId = id;
+        exactThetaOverride = typeof p.thetaExact === 'number' ? p.thetaExact : null;
+
+        ctrlDegree.value = p.d;
+        ctrlTheta.value = p.theta;
+        ctrlShift.value = p.t0;
+        ctrlCoupled.checked = p.coupled;
+        ctrlL2.checked = p.l2;
+        ctrlBranch.checked = p.branch;
+        ctrlAlgebraic.checked = p.algebraic;
+        ctrlPole.checked = p.poleAtOne;
+
+        document.getElementById('activePresetLabel').textContent = p.title;
+        document.getElementById('m1SignaturePill').textContent = p.sigText;
+        document.getElementById('presetNarrativeBox').innerHTML = p.note;
+        renderPresetButtons();
+        evaluateAuditor();
+      }
+
+      function onManualControlChange() {
+        activePresetId = 'custom';
+        exactThetaOverride = null;
+        document.getElementById('activePresetLabel').textContent = 'Custom Candidate Configuration';
+        document.getElementById('m1SignaturePill').textContent = 'Manual Perturbation';
+        document.getElementById('presetNarrativeBox').innerHTML =
+          '<strong>Custom Parameter Exploration:</strong> Compare how perturbations to degree <span class="math-font">d</span>, pointwise Ramanujan exponent <span class="math-font">θ</span>, vertical shift <span class="math-font">t₀</span>, local-global central character coupling, and half-integer multiplicities alter admission across all three frameworks.';
+        renderPresetButtons();
+        evaluateAuditor();
+      }
+
+      [ctrlDegree, ctrlTheta, ctrlShift, ctrlCoupled, ctrlL2, ctrlBranch, ctrlAlgebraic, ctrlPole].forEach((el) => {
+        el.addEventListener('input', onManualControlChange);
+        el.addEventListener('change', onManualControlChange);
+      });
+
+      function isNearInt(val) {
+        return Math.abs(val - Math.round(val)) < 1e-6;
+      }
+
+      function evaluateAuditor() {
+        const d = parseFloat(ctrlDegree.value);
+        const thetaSlider = parseFloat(ctrlTheta.value);
+        const theta = exactThetaOverride !== null ? exactThetaOverride : thetaSlider;
+        const t0 = parseFloat(ctrlShift.value);
+        const coupled = ctrlCoupled.checked;
+        const l2 = ctrlL2.checked;
+        const branch = ctrlBranch.checked;
+        const algebraic = ctrlAlgebraic.checked;
+        const pole = ctrlPole.checked;
+
+        document.getElementById('valDegree').textContent = d.toFixed(1);
+        document.getElementById('valTheta').textContent = exactThetaOverride !== null ? theta.toFixed(3) : theta.toFixed(2);
+        document.getElementById('valShift').textContent = (t0 >= 0 ? '+' : '') + t0.toFixed(1);
+
+        // Benchmark bar updates
+        const lrs = Math.max(0, 0.5 - 1 / (d * d + 1));
+        document.getElementById('valLRSInline').textContent = lrs.toFixed(3);
+        document.getElementById('thetaFillBar').style.width = Math.min(100, (theta / 0.52) * 100) + '%';
+        document.getElementById('markerLRS').style.left = Math.min(100, (lrs / 0.52) * 100) + '%';
+
+        let benchLabel = 'Above LRS Bound';
+        if (theta === 0) benchLabel = 'Full Ramanujan (Tempered)';
+        else if (theta <= 7 / 64 + 0.002) benchLabel = '≤ Kim–Sarnak GL(2) (7/64)';
+        else if (theta <= 5 / 14 + 0.003) benchLabel = '≤ Kim–Sarnak GL(3) (5/14)';
+        else if (theta <= lrs + 0.005) benchLabel = '≤ Luo–Rudnick–Sarnak GL(d)';
+        else if (theta < 0.5) benchLabel = 'Sub-Barrier (θ < 1/2)';
+        else benchLabel = 'Violates θ < 1/2 Barrier!';
+        document.getElementById('thetaBenchmarkNote').textContent = benchLabel;
+
+        const dInt = isNearInt(d) && Math.round(d) >= 1;
+        const balanced = Math.abs(t0) < 1e-6;
+        const shiftedPoleError = pole && !balanced;
+        const inForbiddenGap = (d > 0 && d < 1) || (d > 1 && d < 5 / 3 - 1e-6);
+
+        // -------------------------------------------------------------------
+        // CARD 1: CLASSICAL SELBERG CLASS (S)
+        // -------------------------------------------------------------------
+        const sChecks = [
+          {
+            ok: !branch && !shiftedPoleError,
+            text: branch
+              ? 'Meromorphicity on ℂ FAILS: Branch cuts from half-integer zero multiplicities destroy single-valued continuation.'
+              : shiftedPoleError
+                ? 'Pole Restriction FAILS: Shift t₀ ≠ 0 moves the pole to s = 1 − i·t₀ ≠ 1.'
+                : `Single-valued meromorphic continuation on ℂ${pole ? ' (with allowed pole at s = 1)' : ' (entire)'}.`
+          },
+          {
+            ok: theta === 0,
+            text: theta === 0
+              ? 'Ramanujan Hypothesis aₙ ≪_ε n^ε (θ = 0) satisfied.'
+              : `Ramanujan Axiom FAILS unconditionally: θ = ${theta.toFixed(3)} > 0 (Selberg bakes θ = 0 into the class definition).`
+          },
+          {
+            ok: theta < 0.5,
+            warn: !coupled && theta < 0.5,
+            text: theta >= 0.5
+              ? `Euler Product Barrier FAILS: θ = ${theta.toFixed(2)} ≥ 1/2 violates log-Euler convergence.`
+              : !coupled
+                ? `Generic Euler bound θ < 1/2 holds, even though bad-prime / central-character structure is uncoupled!`
+                : `Euler product log-coefficient bound θ = ${theta.toFixed(2)} < 1/2 holds.`
+          },
+          {
+            ok: !inForbiddenGap,
+            warn: (!dInt && !inForbiddenGap) || (!balanced && !shiftedPoleError),
+            text: inForbiddenGap
+              ? `Excluded by Kaczorowski–Perelli theorem: no element of 𝒮 exists with degree d = ${d.toFixed(1)} ∈ (0,1) ∪ (1, 5/3).`
+              : !dInt
+                ? `Permitted a priori by Selberg's raw Γ-axiom (d = ${d.toFixed(1)} ∉ ℤ; ruling it out is an open conjecture).`
+                : !balanced
+                  ? `Accepted despite vertical shift t₀ = ${t0.toFixed(1)} ≠ 0 (creates continuous shift duplicates in 𝒮).`
+                  : `Archimedean functional equation holds with degree d = ${Math.round(d)}.`
+          }
+        ];
+
+        let sVerdict = 'ACCEPTED IN 𝒮';
+        let sState = 'pass';
+        if (branch || shiftedPoleError || theta >= 0.5 || inForbiddenGap) {
+          sVerdict = 'REJECTED FROM 𝒮';
+          sState = 'fail';
+        } else if (theta > 0) {
+          sVerdict = 'UNVERIFIED / EXCLUDED UNCONDITIONALLY';
+          sState = 'warn_fail';
+        } else if (!dInt || !coupled || !balanced) {
+          sVerdict = 'ADMITTED A PRIORI (LOOPHOLE)';
+          sState = 'loophole';
+        }
+
+        // -------------------------------------------------------------------
+        // CARD 2: FPRS BALANCED ANALYTIC CLASS (Base / Tempered / Algebraic)
+        // -------------------------------------------------------------------
+        const poleDegreeOk = !pole || Math.round(d) === 1;
+        const fprsBaseOk = dInt && !branch && balanced && coupled && theta < 0.5 && poleDegreeOk;
+        const fprsTemperedOk = fprsBaseOk && theta === 0;
+        const fprsAlgOk = fprsTemperedOk && algebraic;
+
+        const fChecks = [
+          {
+            ok: dInt && !branch && poleDegreeOk,
+            text: !dInt
+              ? `Canonical (Γ_ℝ, Γ_ℂ) Axiom FAILS: Non-integer degree d = ${d.toFixed(1)} cannot satisfy d = d₁ + 2d₂ ∈ ℤ.`
+              : branch
+                ? 'Meromorphicity FAILS: Branch points violate order-1 meromorphic continuation on ℂ.'
+                : !poleDegreeOk
+                  ? `Primitive Pole Check: Primitive degree d = ${Math.round(d)} ≥ 2 must be entire.`
+                  : `Canonical integer degree d = ${Math.round(d)} = d₁ + 2d₂ and integer conductor N ≥ 1.`
+          },
+          {
+            ok: balanced,
+            text: balanced
+              ? 'Balanced Axiom Im(∑μⱼ + ∑(2νₖ + 1)) = 0 holds (eliminates vertical shift duplicates).'
+              : `Balanced Axiom FAILS: Vertical shift t₀ = ${t0.toFixed(1)} ≠ 0 violates Im(∑μⱼ + ∑(2νₖ + 1)) = 0.`
+          },
+          {
+            ok: coupled,
+            text: coupled
+              ? 'Central Character & Bad-Prime Coupling holds: (−1)^d χ(p) z^d matches χ(−1) and forces dₚ ≤ d − 1 at p | N.'
+              : 'Central Character & Bad-Prime Coupling FAILS: Missing χ (mod N) link or missing degree drop at ramified p | N.'
+          },
+          {
+            ok: theta < 0.5,
+            warn: theta > 0 && theta < 0.5,
+            text: theta >= 0.5
+              ? `Base Analytic Growth FAILS: θ = ${theta.toFixed(2)} ≥ 1/2 breaks absolute convergence / Euler barrier.`
+              : theta === 0
+                ? 'Satisfies Base Analytic growth AND Modular Temperedness (θ = 0).'
+                : `ACCEPTED unconditionally in Base Analytic Class (θ = ${theta.toFixed(3)} < 1/2); Tempered sub-layer remains conditional.`
+          }
+        ];
+
+        let fVerdict = fprsBaseOk ? 'ACCEPTED (FPRS BASE ANALYTIC)' : 'REJECTED BY FPRS AXIOMS';
+        if (fprsTemperedOk) fVerdict = 'ACCEPTED (FPRS TEMPERED CLASS)';
+        const fState = fprsBaseOk ? 'pass' : 'fail';
+
+        // -------------------------------------------------------------------
+        // CARD 3: BOOKER DISTRIBUTIONAL L-DATUM (f, K, m)
+        // -------------------------------------------------------------------
+        const bEntryOk = l2 && theta < 0.5;
+        const bChecks = [
+          {
+            ok: bEntryOk,
+            text: !l2 || theta >= 0.5
+              ? 'Average L² Energy Axiom FAILS: ∑_{n≤X} |f(n)|² ≪_ε X^ε is violated.'
+              : `Rankin–Selberg L² Average Bound ∑_{n≤X} |f(n)|² ≪_ε X^ε holds unconditionally (even with θ = ${theta.toFixed(3)}).`
+          },
+          {
+            ok: true,
+            text: branch
+              ? 'Spectral Multiplicity Axiom PASSES: Finitely many half-integer weights m(z) ∈ ½ℤ ARE LEGAL in Booker\'s L-data!'
+              : 'Discrete zero/pole multiplicity spectrum m(z) ∈ ℤ inside bounded strip.'
+          },
+          {
+            ok: !inForbiddenGap,
+            warn: inForbiddenGap && bEntryOk,
+            text: inForbiddenGap && bEntryOk
+              ? `FORBIDDEN GAP TRIGGERED: Valid L-datum of degree d = ${d.toFixed(2)} lands inside (1, 5/3) ≈ (1.00, 1.67) — producing Booker's contradiction proof!`
+              : `Kernel degree d = 2·lim_{x→0⁺} x·K(x) = ${d.toFixed(2)} lies outside forbidden intervals (0,1) and (1, 5/3).`
+          }
+        ];
+
+        let bVerdict = 'ACCEPTED AS BOOKER L-DATUM';
+        let bState = 'pass';
+        if (!bEntryOk) {
+          bVerdict = 'REJECTED (FAILS L² DATUM AXIOM)';
+          bState = 'fail';
+        } else if (inForbiddenGap) {
+          bVerdict = 'LEGAL L-DATUM ⟹ CONTRADICTION IN (1, 5/3)!';
+          bState = 'contradiction';
+        }
+
+        renderVerdictCards([
+          {
+            title: '1. Classical Selberg Class (𝒮, 1989)',
+            verdict: sVerdict,
+            state: sState,
+            subBadges: [],
+            checks: sChecks
+          },
+          {
+            title: '2. FPRS Balanced Analytic Class',
+            verdict: fVerdict,
+            state: fState,
+            subBadges: [
+              { label: `Base Class: ${fprsBaseOk ? 'PASS' : 'FAIL'}`, ok: fprsBaseOk },
+              { label: `Tempered: ${fprsTemperedOk ? 'PASS' : 'UNPROVEN'}`, ok: fprsTemperedOk, neutral: fprsBaseOk && !fprsTemperedOk },
+              { label: `Algebraic: ${fprsAlgOk ? 'YES' : 'NO'}`, ok: fprsAlgOk, neutral: !fprsAlgOk }
+            ],
+            checks: fChecks
+          },
+          {
+            title: '3. Booker Distributional L-Datum (f, K, m)',
+            verdict: bVerdict,
+            state: bState,
+            subBadges: [],
+            checks: bChecks
+          }
+        ]);
+      }
+
+      function renderVerdictCards(cards) {
+        const grid = document.getElementById('auditCardsGrid');
+        grid.innerHTML = '';
+
+        cards.forEach((c) => {
+          let cardCls = 'border-slate-200 bg-white';
+          let badgeCls = 'border-slate-300 bg-slate-100 text-slate-800';
+
+          if (c.state === 'pass') {
+            cardCls = 'border-emerald-300 bg-white';
+            badgeCls = 'border-emerald-300 bg-emerald-50 text-emerald-800';
+          } else if (c.state === 'warn_fail') {
+            cardCls = 'border-amber-300 bg-amber-50/30';
+            badgeCls = 'border-amber-400 bg-amber-100 text-amber-900';
+          } else if (c.state === 'loophole') {
+            cardCls = 'border-indigo-300 bg-indigo-50/30';
+            badgeCls = 'border-indigo-300 bg-indigo-100 text-indigo-900';
+          } else if (c.state === 'contradiction') {
+            cardCls = 'border-purple-400 bg-purple-50/40';
+            badgeCls = 'border-purple-400 bg-purple-100 text-purple-950';
+          } else {
+            cardCls = 'border-rose-300 bg-rose-50/20';
+            badgeCls = 'border-rose-300 bg-rose-100 text-rose-900';
+          }
+
+          const subBadgesHtml = c.subBadges.length
+            ? `<div class="flex flex-wrap gap-1.5 mt-2">` +
+              c.subBadges
+                .map((sb) => {
+                  const cls = sb.ok
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                    : sb.neutral
+                      ? 'border-slate-300 bg-slate-100 text-slate-600'
+                      : 'border-rose-200 bg-rose-50 text-rose-700';
+                  return `<span class="rounded-md border px-2 py-0.5 text-[11px] font-mono font-semibold ${cls}">${sb.label}</span>`;
+                })
+                .join('') +
+              `</div>`
+            : '';
+
+          const checksHtml = c.checks
+            .map((chk) => {
+              const icon = chk.ok
+                ? chk.warn
+                  ? '<span class="text-amber-600 font-bold">◐</span>'
+                  : '<span class="text-emerald-600 font-bold">✓</span>'
+                : '<span class="text-rose-600 font-bold">✗</span>';
+              return `<li class="flex items-start gap-2 text-xs text-slate-700 leading-relaxed">${icon}<span>${chk.text}</span></li>`;
+            })
+            .join('');
+
+          const div = document.createElement('div');
+          div.className = `acad-card rounded-2xl border p-4 space-y-2.5 ${cardCls}`;
+          div.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200/80 pb-2.5">
+              <div>
+                <h4 class="text-sm font-bold text-slate-900">${c.title}</h4>
+                ${subBadgesHtml}
+              </div>
+              <span class="self-start sm:self-center rounded-full border px-3 py-1 text-[11px] font-mono font-bold ${badgeCls}">${c.verdict}</span>
+            </div>
+            <ul class="space-y-1.5">${checksHtml}</ul>
+          `;
+          grid.appendChild(div);
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // MODULE 2: LOCAL GL(n) ANATOMY (SATAKE, BAD PRIMES & ARCHIMEDEAN)
+      // -----------------------------------------------------------------------
+      const m2DegreeEl = document.getElementById('m2Degree');
+      const m2PrimeEl = document.getElementById('m2Prime');
+      const btnUnramified = document.getElementById('btnUnramified');
+      const btnRamified = document.getElementById('btnRamified');
+      const m2ChiPhaseEl = document.getElementById('m2ChiPhase');
+      const m2RadialDefEl = document.getElementById('m2RadialDef');
+      const m2DpEl = document.getElementById('m2Dp');
+      const m2PhaseEl = document.getElementById('m2Phase');
+      const m2ArchSigEl = document.getElementById('m2ArchSig');
+      const satakeCanvas = document.getElementById('satakeCanvas');
+
+      const m2State = {
+        d: 3,
+        p: 3,
+        ramified: false,
+        chiDeg: 0,
+        radialTheta: 0.0,
+        dp: 2,
+        segments: [1, 0, 0],
+        phaseDeg: 35,
+        hoverRoots: []
+      };
+
+      function populateM2Controls() {
+        const d = parseInt(m2DegreeEl.value, 10);
+        m2State.d = d;
+
+        // Disable radial deformation when d = 1 since |alpha_1| = |chi(p)| = 1
+        m2RadialDefEl.disabled = d === 1;
+        if (d === 1) {
+          m2State.radialTheta = 0;
+          m2RadialDefEl.value = 0;
+          document.getElementById('m2RadialVal').textContent = '0.00 (Locked by |χ(p)|=1)';
+        }
+
+        // Populate d_p <= d - 1
+        m2DpEl.innerHTML = '';
+        for (let dp = d - 1; dp >= 0; dp--) {
+          const opt = document.createElement('option');
+          opt.value = dp;
+          opt.textContent = `dₚ = ${dp} (drop of ${d - dp})`;
+          m2DpEl.appendChild(opt);
+        }
+        m2State.dp = Math.max(0, d - 1);
+        m2DpEl.value = m2State.dp;
+
+        m2State.segments = new Array(Math.max(1, m2State.dp)).fill(0);
+        if (m2State.dp >= 1 && d - m2State.dp >= 1) m2State.segments[0] = 1;
+        renderM2Segments();
+
+        // Populate Archimedean signatures (d1, d2) with d1 + 2*d2 = d
+        m2ArchSigEl.innerHTML = '';
+        for (let d2 = 0; 2 * d2 <= d; d2++) {
+          const d1 = d - 2 * d2;
+          const opt = document.createElement('option');
+          opt.value = `${d1},${d2}`;
+          opt.textContent = `(d₁ = ${d1}, d₂ = ${d2}) ⟹ ${d1}×Γ_ℝ · ${d2}×Γ_ℂ`;
+          m2ArchSigEl.appendChild(opt);
+        }
+        updateM2ArchInspector();
+      }
+
+      function renderM2Segments() {
+        const list = document.getElementById('m2SegmentsList');
+        list.innerHTML = '';
+        const dp = m2State.dp;
+        const budget = m2State.d - dp;
+
+        if (dp === 0) {
+          list.innerHTML = `<div class="rounded-lg border border-amber-200 bg-white px-3 py-2 text-xs text-slate-700">Maximal ramification (<span class="math-font font-semibold">dₚ = 0</span>, supercuspidal-type drop): all local reciprocal roots vanish and <span class="math-font font-semibold">Fₚ(z) = 1</span>.</div>`;
+          updateM2BudgetReadout();
+          return;
+        }
+
+        for (let j = 0; j < dp; j++) {
+          if (typeof m2State.segments[j] !== 'number') m2State.segments[j] = 0;
+          const maxM = Math.min(3, budget);
+          const opts = [];
+          for (let m = 0; m <= maxM; m++) {
+            opts.push(
+              `<option value="${m}" ${m2State.segments[j] === m ? 'selected' : ''}>m_${j + 1} = ${m} ⟹ |α_${j + 1}| = p^(${m === 0 ? '0' : `−${m}/2`})</option>`
+            );
+          }
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between rounded-lg border border-amber-200 bg-white px-3 py-1.5 text-xs';
+          row.innerHTML = `
+            <span class="font-mono font-semibold text-slate-800">Segment #${j + 1}:</span>
+            <select data-idx="${j}" class="m2-seg-sel rounded border border-slate-300 bg-slate-50 px-2 py-1 font-mono text-slate-900">${opts.join('')}</select>
+          `;
+          list.appendChild(row);
+        }
+
+        list.querySelectorAll('.m2-seg-sel').forEach((sel) => {
+          sel.addEventListener('change', (e) => {
+            const idx = parseInt(e.target.getAttribute('data-idx'), 10);
+            m2State.segments[idx] = parseInt(e.target.value, 10);
+            enforceM2Budget(idx);
+            renderM2Segments();
+            drawSatakeCanvas();
+          });
+        });
+
+        updateM2BudgetReadout();
+      }
+
+      function enforceM2Budget(changedIdx) {
+        const dp = m2State.dp;
+        const budget = m2State.d - dp;
+        let sum = m2State.segments.slice(0, dp).reduce((a, b) => a + b, 0);
+        for (let j = 0; j < dp && sum > budget; j++) {
+          if (j === changedIdx) continue;
+          const delta = Math.min(m2State.segments[j], sum - budget);
+          m2State.segments[j] -= delta;
+          sum -= delta;
+        }
+        if (sum > budget) m2State.segments[changedIdx] -= sum - budget;
+      }
+
+      function updateM2BudgetReadout() {
+        const dp = m2State.dp;
+        const budget = m2State.d - dp;
+        const sum = dp === 0 ? 0 : m2State.segments.slice(0, dp).reduce((a, b) => a + b, 0);
+        document.getElementById('m2BZBudgetStatus').textContent =
+          `Bernstein–Zelevinsky Check: ∑ mⱼ = ${sum} ≤ d − dₚ = ${m2State.d} − ${dp} = ${budget} ✓`;
+      }
+
+      function updateM2ArchInspector() {
+        const [d1s, d2s] = (m2ArchSigEl.value || '3,0').split(',');
+        const d1 = parseInt(d1s, 10);
+        const d2 = parseInt(d2s, 10);
+
+        const mus = Array.from({ length: d1 }, (_, j) => j % 2);
+        const nus = Array.from({ length: d2 }, (_, k) => 0.5 + 0.5 * (k % 2));
+
+        const gammaFactors = [
+          ...mus.map((m) => `Γ_ℝ(s + ${m})`),
+          ...nus.map((v) => `Γ_ℂ(s + ${v})`)
+        ].join(' · ');
+
+        const parityExp = Math.round(
+          mus.reduce((a, b) => a + b, 0) + nus.reduce((a, v) => a + (2 * v + 1), 0)
+        );
+        const chiMinusOne = parityExp % 2 === 0 ? '+1 (Even Central Character)' : '−1 (Odd Central Character)';
+
+        document.getElementById('m2ArchParityBox').innerHTML = `
+          <div><strong>Completed Archimedean Factor:</strong> <span class="math-font text-indigo-900">${gammaFactors}</span></div>
+          <div><strong>FPRS CanonicalShifts:</strong> <span class="math-font">Re(μⱼ) ∈ {0, 1}</span>, <span class="math-font">Re(νₖ) ∈ {½, 1, 3/2, …}</span></div>
+          <div><strong>Global Parity Lock:</strong> <span class="math-font font-semibold text-sky-900">χ(−1) = (−1)^(${parityExp}) = ${chiMinusOne}</span></div>
+        `;
+
+        const legendreEl = document.getElementById('m2LegendreBox');
+        if (d2 > 0) {
+          legendreEl.innerHTML =
+            `<strong>Legendre De-Duplication Active:</strong> Without FPRS bounds, Legendre's identity <span class="math-font text-indigo-800">Γ_ℂ(s + ${nus[0]}) = Γ_ℝ(s + ${nus[0]})·Γ_ℝ(s + ${nus[0] + 1})</span> would rewrite signature <span class="math-font">(${d1}, ${d2})</span> into <span class="math-font">(${d1 + 2}, ${d2 - 1})</span>. Restricting <span class="math-font">Re(μⱼ) ∈ {0, 1}</span> forbids <span class="math-font">Γ_ℝ(s + ${nus[0] + 1})</span>, making <span class="math-font">(${d1}, ${d2})</span> uniquely canonical!`;
+        } else if (d1 >= 2) {
+          legendreEl.innerHTML =
+            `<strong>Legendre De-Duplication Active:</strong> If shifts <span class="math-font">(μ₁, μ₂) = (0, 1)</span> were merged via <span class="math-font text-indigo-800">Γ_ℝ(s)·Γ_ℝ(s+1) = Γ_ℂ(s)</span>, the resulting <span class="math-font">Γ_ℂ(s + 0)</span> would have <span class="math-font">Re(ν) = 0 ∉ {½, 1, 3/2, …}</span>—violating FPRS canonical bounds and keeping <span class="math-font">(${d1}, 0)</span> unique!`;
+        } else {
+          legendreEl.innerHTML =
+            `<strong>Degree d = 1 Canonical Form:</strong> Single factor <span class="math-font text-indigo-800">Γ_ℝ(s + μ₁)</span> with <span class="math-font">μ₁ ∈ {0, 1}</span> determined uniquely by Dirichlet character parity <span class="math-font">χ(−1) = (−1)^(μ₁)</span>.`;
+        }
+      }
+
+      btnUnramified.addEventListener('click', () => {
+        m2State.ramified = false;
+        btnUnramified.className = 'rounded-xl border border-sky-600 bg-sky-50 px-3 py-2.5 text-xs font-bold text-sky-900 shadow-sm transition';
+        btnRamified.className = 'rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50';
+        document.getElementById('m2UnramifiedControls').classList.remove('hidden');
+        document.getElementById('m2RamifiedControls').classList.add('hidden');
+        drawSatakeCanvas();
+      });
+
+      btnRamified.addEventListener('click', () => {
+        m2State.ramified = true;
+        btnRamified.className = 'rounded-xl border border-amber-600 bg-amber-50 px-3 py-2.5 text-xs font-bold text-amber-950 shadow-sm transition';
+        btnUnramified.className = 'rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50';
+        document.getElementById('m2RamifiedControls').classList.remove('hidden');
+        document.getElementById('m2UnramifiedControls').classList.add('hidden');
+        drawSatakeCanvas();
+      });
+
+      m2DegreeEl.addEventListener('change', () => {
+        populateM2Controls();
+        drawSatakeCanvas();
+      });
+      m2PrimeEl.addEventListener('change', () => {
+        m2State.p = parseInt(m2PrimeEl.value, 10);
+        drawSatakeCanvas();
+      });
+      m2ChiPhaseEl.addEventListener('change', () => {
+        m2State.chiDeg = parseFloat(m2ChiPhaseEl.value);
+        drawSatakeCanvas();
+      });
+      m2RadialDefEl.addEventListener('input', () => {
+        m2State.radialTheta = parseFloat(m2RadialDefEl.value);
+        const lrs = 0.5 - 1 / (m2State.d * m2State.d + 1);
+        const el = document.getElementById('m2RadialVal');
+        if (m2State.radialTheta === 0) {
+          el.textContent = '0.00 (Tempered |α|=1)';
+          el.className = 'math-font font-bold text-emerald-700';
+        } else if (m2State.radialTheta <= lrs) {
+          el.textContent = `${m2State.radialTheta.toFixed(2)} (Inside LRS Annulus)`;
+          el.className = 'math-font font-bold text-purple-700';
+        } else {
+          el.textContent = `${m2State.radialTheta.toFixed(2)} (Exceeds LRS Bound!)`;
+          el.className = 'math-font font-bold text-rose-700';
+        }
+        drawSatakeCanvas();
+      });
+      m2DpEl.addEventListener('change', () => {
+        m2State.dp = parseInt(m2DpEl.value, 10);
+        m2State.segments = new Array(Math.max(1, m2State.dp)).fill(0);
+        if (m2State.dp >= 1 && m2State.d - m2State.dp >= 1) m2State.segments[0] = 1;
+        renderM2Segments();
+        drawSatakeCanvas();
+      });
+      m2PhaseEl.addEventListener('input', () => {
+        m2State.phaseDeg = parseInt(m2PhaseEl.value, 10);
+        document.getElementById('m2PhaseVal').textContent = m2State.phaseDeg + '°';
+        drawSatakeCanvas();
+      });
+      m2ArchSigEl.addEventListener('change', updateM2ArchInspector);
+
+      function cMul(a, b) {
+        return { re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re };
+      }
+      function cSub(a, b) {
+        return { re: a.re - b.re, im: a.im - b.im };
+      }
+      function formatComplex(c) {
+        const re = Math.abs(c.re) < 1e-4 ? 0 : c.re;
+        const im = Math.abs(c.im) < 1e-4 ? 0 : c.im;
+        if (im === 0) return re.toFixed(3);
+        if (re === 0) return `${im.toFixed(3)}i`;
+        return `(${re.toFixed(2)} ${im >= 0 ? '+' : '−'} ${Math.abs(im).toFixed(2)}i)`;
+      }
+
+      function computeSatakeRoots() {
+        const { d, p, ramified, chiDeg, radialTheta, dp, segments, phaseDeg } = m2State;
+        const phi = (phaseDeg * Math.PI) / 180;
+        const chiRad = (chiDeg * Math.PI) / 180;
+        const roots = [];
+
+        if (!ramified) {
+          // Enforce determinant lock: sum of angles === chiRad (mod 2pi), product of radii === 1
+          const rPlus = d >= 2 ? Math.pow(p, radialTheta) : 1.0;
+          const rMinus = d >= 2 ? Math.pow(p, -radialTheta) : 1.0;
+
+          if (d === 1) {
+            roots.push({ r: 1.0, ang: chiRad, label: 'α₁,p', m: 0 });
+          } else if (d === 2) {
+            roots.push({ r: rPlus, ang: phi, label: 'α₁,p', m: 0 });
+            roots.push({ r: rMinus, ang: chiRad - phi, label: 'α₂,p', m: 0 });
+          } else if (d === 3) {
+            const a1 = phi;
+            const a2 = -0.65 * phi + 0.9;
+            const a3 = chiRad - (a1 + a2);
+            roots.push({ r: rPlus, ang: a1, label: 'α₁,p', m: 0 });
+            roots.push({ r: rMinus, ang: a2, label: 'α₂,p', m: 0 });
+            roots.push({ r: 1.0, ang: a3, label: 'α₃,p', m: 0 });
+          } else {
+            const a1 = phi;
+            const a2 = -phi + 0.5;
+            const a3 = 0.5 * phi + Math.PI / 2;
+            const a4 = chiRad - (a1 + a2 + a3);
+            roots.push({ r: rPlus, ang: a1, label: 'α₁,p', m: 0 });
+            roots.push({ r: rMinus, ang: a2, label: 'α₂,p', m: 0 });
+            roots.push({ r: 1.0, ang: a3, label: 'α₃,p', m: 0 });
+            roots.push({ r: 1.0, ang: a4, label: 'α₄,p', m: 0 });
+          }
+        } else {
+          for (let j = 0; j < dp; j++) {
+            const mj = segments[j] || 0;
+            const r = Math.pow(p, -mj / 2);
+            const ang = phi + (2 * Math.PI * j) / Math.max(1, dp);
+            roots.push({ r, ang, label: `α_${j + 1},p`, m: mj });
+          }
+        }
+
+        return roots.map((rt) => ({
+          ...rt,
+          re: rt.r * Math.cos(rt.ang),
+          im: rt.r * Math.sin(rt.ang)
+        }));
+      }
+
+      function drawSatakeCanvas() {
+        const { ctx, w, h } = setupRetinaCanvas(satakeCanvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const { d, p, ramified } = m2State;
+        const lrs = 0.5 - 1 / (d * d + 1);
+        document.getElementById('m2LRSText').textContent = `θ_LRS = ${lrs.toFixed(3)}`;
+
+        const roots = computeSatakeRoots();
+        const rHalfBarrier = Math.pow(p, 0.5);
+        const maxR = !ramified ? rHalfBarrier * 1.12 : 1.32;
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const scale = (Math.min(w, h) * 0.43) / maxR;
+
+        // Axes
+        ctx.strokeStyle = 'rgba(71, 85, 105, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(16, cy);
+        ctx.lineTo(w - 16, cy);
+        ctx.moveTo(cx, 16);
+        ctx.lineTo(cx, h - 16);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px JetBrains Mono, monospace';
+        ctx.fillText('Re(α)', w - 48, cy - 6);
+        ctx.fillText('Im(α)', cx + 8, 22);
+
+        if (!ramified) {
+          // Outer theta = 1/2 barrier circle |alpha| = p^{1/2}
+          const rBarrierPx = rHalfBarrier * scale;
+          ctx.save();
+          ctx.setLineDash([6, 4]);
+          ctx.strokeStyle = 'rgba(244, 63, 94, 0.75)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rBarrierPx, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#fda4af';
+          ctx.font = '10px JetBrains Mono, monospace';
+          ctx.fillText(`p^(1/2)=${rHalfBarrier.toFixed(2)}`, cx - rBarrierPx + 6, cy - 8);
+          ctx.restore();
+
+          // Shaded LRS annulus p^{-theta_LRS} < |alpha| < p^{theta_LRS}
+          if (lrs > 0.001) {
+            const rOut = Math.pow(p, lrs) * scale;
+            const rIn = Math.pow(p, -lrs) * scale;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, rOut, 0, Math.PI * 2);
+            ctx.arc(cx, cy, rIn, 0, Math.PI * 2, true);
+            ctx.fillStyle = 'rgba(168, 85, 247, 0.16)';
+            ctx.fill();
+
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(192, 132, 252, 0.8)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, rOut, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(cx, cy, rIn, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        } else {
+          // Ramified concentric decay circles: p^{-1/2}, p^{-1}, p^{-3/2}
+          const labels = ['p^(−1/2)', 'p^(−1)', 'p^(−3/2)'];
+          for (let m = 1; m <= 3; m++) {
+            const rmPx = Math.pow(p, -m / 2) * scale;
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, rmPx, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#7dd3fc';
+            ctx.font = '10px JetBrains Mono, monospace';
+            ctx.fillText(labels[m - 1], cx + rmPx + 4, cy + (m === 2 ? -8 : 12));
+            ctx.restore();
+          }
+        }
+
+        // Unit Circle |alpha| = 1
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, scale, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#6ee7b7';
+        ctx.font = '11px JetBrains Mono, monospace';
+        ctx.fillText('|α| = 1', cx + scale + 6, cy - 6);
+
+        // Plot roots
+        m2State.hoverRoots = [];
+        const palette = ['#fbbf24', '#38bdf8', '#f472b6', '#a78bfa'];
+
+        roots.forEach((rt, idx) => {
+          const px = cx + rt.re * scale;
+          const py = cy - rt.im * scale;
+          const col = palette[idx % palette.length];
+
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = 0.6;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+
+          ctx.beginPath();
+          ctx.arc(px, py, 7, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#0f172a';
+          ctx.stroke();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 11px JetBrains Mono, monospace';
+          ctx.fillText(rt.label, px + 10, py - 6);
+
+          m2State.hoverRoots.push({ ...rt, px, py });
+        });
+
+        updateM2PolynomialBox(roots);
+      }
+
+      function updateM2PolynomialBox(roots) {
+        const { d, p, ramified, dp } = m2State;
+        let coeffs = [{ re: 1, im: 0 }];
+        roots.forEach((rt) => {
+          const next = new Array(coeffs.length + 1).fill(null).map(() => ({ re: 0, im: 0 }));
+          for (let k = 0; k < coeffs.length; k++) {
+            next[k].re += coeffs[k].re;
+            next[k].im += coeffs[k].im;
+            const prod = cMul(coeffs[k], { re: rt.re, im: rt.im });
+            next[k + 1] = cSub(next[k + 1], prod);
+          }
+          coeffs = next;
+        });
+
+        const badge = document.getElementById('m2ChiBadge');
+        if (!ramified) {
+          const top = coeffs[d];
+          const sign = d % 2 === 0 ? 1 : -1;
+          const chiVal = { re: top.re * sign, im: top.im * sign };
+          badge.textContent = `Unramified p=${p} ∤ N • ∏ α = χ(${p}) = ${formatComplex(chiVal)}`;
+          badge.className = 'rounded-full border border-emerald-300 bg-emerald-50 px-3 py-0.5 text-xs font-mono font-semibold text-emerald-800';
+        } else {
+          badge.textContent = `Ramified p=${p} | N • χ(${p}) = 0 ⟹ z^${d} vanishes (dₚ = ${dp} ≤ ${d - 1})`;
+          badge.className = 'rounded-full border border-amber-300 bg-amber-50 px-3 py-0.5 text-xs font-mono font-semibold text-amber-900';
+        }
+
+        const polyTerms = ['1'];
+        const eulerTerms = ['1'];
+        for (let k = 1; k <= d; k++) {
+          const zStr = k === 1 ? 'z' : `z^${k}`;
+          const psStr = k === 1 ? `${p}^(−s)` : `${p}^(−${k}s)`;
+          if (k < coeffs.length) {
+            const cStr = formatComplex(coeffs[k]);
+            polyTerms.push(`(${cStr})·${zStr}`);
+            eulerTerms.push(`(${cStr})·${psStr}`);
+          } else {
+            polyTerms.push(`<span class="text-rose-400">0·${zStr}</span>`);
+          }
+        }
+
+        document.getElementById('m2PolyFormula').innerHTML = `F_${p}(z) = ${polyTerms.join(' + ')}`;
+        document.getElementById('m2EulerFactorFormula').innerHTML =
+          `<strong>Local Euler Factor:</strong> L_${p}(s) = F_${p}(${p}^(−s))⁻¹ = [ ${eulerTerms.join(' + ')} ]⁻¹`;
+
+        const tbl = document.getElementById('m2RootsTable');
+        if (roots.length === 0) {
+          tbl.innerHTML = `<div class="col-span-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">All reciprocal roots dropped (dₚ = 0 at ramified p = ${p}), giving trivial local factor L_${p}(s) = 1.</div>`;
+        } else {
+          tbl.innerHTML = roots
+            .map((rt) => {
+              const deg = (((rt.ang * 180) / Math.PI) % 360 + 360) % 360;
+              const segInfo = ramified ? ` • BZ decay m=${rt.m} (p^(−${rt.m}/2))` : '';
+              return `<div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-800">
+                <span class="font-bold text-sky-800">${rt.label}</span>: |α| = ${rt.r.toFixed(3)}, arg = ${deg.toFixed(1)}°${segInfo}
+              </div>`;
+            })
+            .join('');
+        }
+      }
+
+      satakeCanvas.addEventListener('mousemove', (e) => {
+        const rect = satakeCanvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const hit = m2State.hoverRoots.find((rt) => Math.hypot(mx - rt.px, my - rt.py) <= 13);
+        if (hit) {
+          const deg = (((hit.ang * 180) / Math.PI) % 360 + 360) % 360;
+          showTooltip(
+            e.clientX,
+            e.clientY,
+            `<div class="font-bold text-amber-300 mb-1">Satake Root ${hit.label} (p = ${m2State.p})</div>
+             <div class="font-mono">Value: ${formatComplex(hit)}</div>
+             <div class="font-mono">Modulus |α|: ${hit.r.toFixed(4)}</div>
+             <div class="font-mono">Phase Angle: ${deg.toFixed(1)}°</div>
+             ${m2State.ramified ? `<div class="text-sky-300 mt-1">Bernstein–Zelevinsky segment m = ${hit.m} ⟹ |α| = p^(−${hit.m}/2)</div>` : ''}`
+          );
+        } else {
+          hideTooltip();
+        }
+      });
+      satakeCanvas.addEventListener('mouseleave', hideTooltip);
+
+      // -----------------------------------------------------------------------
+      // MODULE 3: CONVERSE THEOREMS & RANKIN-SELBERG DUETS
+      // -----------------------------------------------------------------------
+      const converseNetCanvas = document.getElementById('converseNetCanvas');
+      const duetCirclesCanvas = document.getElementById('duetCirclesCanvas');
+      let m3TargetN = 4;
+      let m3NetNodes = [];
+      let m3DuetNodes = [];
+
+      document.querySelectorAll('.m3-n-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          m3TargetN = parseInt(btn.getAttribute('data-n'), 10);
+          document.querySelectorAll('.m3-n-btn').forEach((b) => {
+            b.className = 'm3-n-btn rounded-xl border border-slate-300 bg-white py-2 text-sm font-mono font-bold text-slate-700 hover:bg-slate-50';
+          });
+          btn.className = 'm3-n-btn preset-active rounded-xl border border-sky-600 bg-sky-50 py-2 text-sm font-mono font-bold text-sky-900';
+          updateConverseInfo();
+          drawConverseNetwork();
+        });
+      });
+
+      function updateConverseInfo() {
+        const n = m3TargetN;
+        document.getElementById('m3ArchTitleGL').textContent = `GL(${n})`;
+        const badge = document.getElementById('m3TwistBadge');
+        const card = document.getElementById('m3TheoremCard');
+
+        if (n === 1) {
+          badge.textContent = 'Hecke / Tate (0 Higher Twists)';
+          card.innerHTML = `
+            <div class="font-bold text-emerald-900">GL(1) — Hecke / Tate Converse Theorem:</div>
+            <p>Because <span class="math-font">GL₁</span> is abelian, the solo functional equation for <span class="math-font">Λ(s)</span> combined with a degree-1 Euler product already forces <span class="math-font">L(s) = L(s, χ)</span> for an algebraic Hecke/Dirichlet character (<strong>0 external twists required</strong>).</p>
+          `;
+        } else if (n === 2) {
+          badge.textContent = 'Weil Converse Theorem (1967)';
+          card.innerHTML = `
+            <div class="font-bold text-sky-900">GL(2) — Weil's Converse Theorem:</div>
+            <p>Proving a degree-2 candidate arises from an automorphic representation of <span class="math-font">GL₂(𝔸_ℚ)</span> requires analytic continuation and functional equations for twists <span class="math-font font-semibold">L(s, π × χ)</span> across <span class="math-font">GL(1)</span> Dirichlet characters <span class="math-font">χ</span>.</p>
+          `;
+        } else if (n === 3) {
+          badge.textContent = 'JPSS / Cogdell–Piatetski-Shapiro';
+          card.innerHTML = `
+            <div class="font-bold text-indigo-900">GL(3) — Jacquet–Piatetski-Shapiro–Shalika Converse Theorem:</div>
+            <p>Requires functional equations and vertical-strip boundedness for twists up to <span class="math-font font-semibold">GL(n − 2) = GL(1)</span> Dirichlet characters <span class="math-font">L(s, π × χ)</span> to generate the full <span class="math-font">GL₃(ℚ)</span> invariance group.</p>
+          `;
+        } else {
+          const maxM = n - 2;
+          const listStr = Array.from({ length: maxM }, (_, i) => `GL(${i + 1})`).join(', ');
+          badge.textContent = `Cogdell–Piatetski-Shapiro (Twists ≤ GL_${maxM})`;
+          card.innerHTML = `
+            <div class="font-bold text-purple-950">GL(${n}) — Cogdell–Piatetski-Shapiro Converse Theorem:</div>
+            <p>Requires functional equations, entireness, and boundedness in vertical strips for Rankin–Selberg convolutions <span class="math-font font-semibold text-purple-900">L(s, π × τ)</span> across all cuspidal automorphic representations <span class="math-font">τ</span> of <span class="math-font font-semibold">${listStr}</span> (<span class="math-font">1 ≤ m ≤ ${maxM}</span>).</p>
+          `;
+        }
+      }
+
+      function drawConverseNetwork() {
+        const { ctx, w, h } = setupRetinaCanvas(converseNetCanvas);
+        ctx.clearRect(0, 0, w, h);
+        const n = m3TargetN;
+        m3NetNodes = [];
+
+        const leftX = Math.min(130, w * 0.23);
+        const rightX = w - Math.min(135, w * 0.24);
+        const cy = h / 2;
+
+        const candNode = {
+          x: leftX,
+          y: cy,
+          r: 35,
+          title: `π ? (d=${n})`,
+          sub: 'Analytic Candidate',
+          desc: `Candidate analytic L-function L(s, π) of degree d = ${n}.`
+        };
+        m3NetNodes.push(candNode);
+
+        const reconNode = {
+          x: rightX,
+          y: cy,
+          r: 36,
+          title: `GL(${n}) ✓`,
+          sub: 'Automorphic Cusp',
+          desc: `Verified cuspidal automorphic representation π of GL_${n}(𝔸_ℚ) reconstructed via Converse Theorem.`
+        };
+        m3NetNodes.push(reconNode);
+
+        let levels = [];
+        if (n === 2) levels = [1];
+        else if (n >= 3) {
+          for (let m = 1; m <= n - 2; m++) levels.push(m);
+        }
+
+        if (levels.length === 0) {
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(candNode.x + candNode.r, cy);
+          ctx.lineTo(reconNode.x - reconNode.r, cy);
+          ctx.stroke();
+
+          ctx.fillStyle = '#6ee7b7';
+          ctx.font = '11px JetBrains Mono, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('Solo Functional Eq. Suffices (n = 1)', (leftX + rightX) / 2, cy - 14);
+
+          drawDiagramNode(ctx, candNode, '#38bdf8');
+          drawDiagramNode(ctx, reconNode, '#10b981');
+          return;
+        }
+
+        const midX = (leftX + rightX) * 0.51;
+        const count = levels.length;
+        const gap = Math.min(68, (h - 70) / Math.max(1, count));
+        const startY = cy - ((count - 1) * gap) / 2;
+
+        levels.forEach((m, i) => {
+          const ny = startY + i * gap;
+          const tNode = {
+            x: midX,
+            y: ny,
+            r: 25,
+            title: `× GL(${m})`,
+            sub: `deg ${n * m}`,
+            desc: `Twisting partner τ ∈ Cuspidal GL_${m}(𝔸_ℚ): joint Rankin–Selberg L(s, π × τ) of degree ${n}×${m} = ${n * m} must satisfy its functional equation.`
+          };
+          m3NetNodes.push(tNode);
+
+          ctx.strokeStyle = 'rgba(168, 85, 247, 0.72)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(candNode.x + candNode.r, candNode.y);
+          ctx.quadraticCurveTo((candNode.x + midX) / 2, ny, tNode.x - tNode.r, tNode.y);
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(16, 185, 129, 0.7)';
+          ctx.beginPath();
+          ctx.moveTo(tNode.x + tNode.r, tNode.y);
+          ctx.quadraticCurveTo((midX + rightX) / 2, ny, reconNode.x - reconNode.r, reconNode.y);
+          ctx.stroke();
+
+          drawDiagramNode(ctx, tNode, '#c084fc');
+        });
+
+        drawDiagramNode(ctx, candNode, '#38bdf8');
+        drawDiagramNode(ctx, reconNode, '#10b981');
+      }
+
+      function drawDiagramNode(ctx, node, strokeHex) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, node.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = strokeHex;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 11px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(node.title, node.x, node.y);
+
+        if (node.sub) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '10px Inter, sans-serif';
+          ctx.fillText(node.sub, node.x, node.y + node.r + 12);
+        }
+        ctx.restore();
+      }
+
+      converseNetCanvas.addEventListener('mousemove', (e) => {
+        const rect = converseNetCanvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const hit = m3NetNodes.find((nd) => Math.hypot(mx - nd.x, my - nd.y) <= nd.r + 4);
+        if (hit) {
+          showTooltip(e.clientX, e.clientY, `<div class="font-bold text-purple-300 mb-1">${hit.title}</div><div>${hit.desc}</div>`);
+        } else {
+          hideTooltip();
+        }
+      });
+      converseNetCanvas.addEventListener('mouseleave', hideTooltip);
+
+      // Rankin-Selberg Tensor Duet Simulator
+      const duetNEl = document.getElementById('duetN');
+      const duetMEl = document.getElementById('duetM');
+      const duetRotAEl = document.getElementById('duetRotA');
+      const duetRotBEl = document.getElementById('duetRotB');
+
+      [duetNEl, duetMEl, duetRotAEl, duetRotBEl].forEach((el) => {
+        el.addEventListener('input', () => {
+          document.getElementById('duetRotAVal').textContent = duetRotAEl.value + '°';
+          document.getElementById('duetRotBVal').textContent = duetRotBEl.value + '°';
+          drawDuetCircles();
+        });
+      });
+
+      function buildPhases(count, baseDeg, skew) {
+        const base = (baseDeg * Math.PI) / 180;
+        const list = [];
+        for (let i = 0; i < count; i++) {
+          list.push(base + (2 * Math.PI * i) / count + (i === 0 && count > 1 ? skew : 0));
+        }
+        return list;
+      }
+
+      function drawDuetCircles() {
+        const { ctx, w, h } = setupRetinaCanvas(duetCirclesCanvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const n = parseInt(duetNEl.value, 10);
+        const m = parseInt(duetMEl.value, 10);
+        const rotA = parseFloat(duetRotAEl.value);
+        const rotB = parseFloat(duetRotBEl.value);
+
+        document.getElementById('m3DuetDegreeBadge').textContent =
+          `Joint Local Degree: n · m = ${n} × ${m} = ${n * m}`;
+
+        const alphas = buildPhases(n, rotA, 0.24);
+        const betas = buildPhases(m, rotB, -0.19);
+        const products = [];
+
+        let traceA = { re: 0, im: 0 };
+        let traceB = { re: 0, im: 0 };
+        let traceAB = { re: 0, im: 0 };
+
+        alphas.forEach((a) => {
+          traceA.re += Math.cos(a);
+          traceA.im += Math.sin(a);
+        });
+        betas.forEach((b) => {
+          traceB.re += Math.cos(b);
+          traceB.im += Math.sin(b);
+        });
+        alphas.forEach((a, j) => {
+          betas.forEach((b, k) => {
+            const sumAng = a + b;
+            products.push({ ang: sumAng, j: j + 1, k: k + 1 });
+            traceAB.re += Math.cos(sumAng);
+            traceAB.im += Math.sin(sumAng);
+          });
+        });
+
+        document.getElementById('m3TraceReadout').innerHTML = `
+          <div class="font-bold text-slate-900 uppercase tracking-wider text-[11px] font-sans">Unramified Hecke Trace Multiplicativity</div>
+          <div>aₚ(π) = ∑ αⱼ = <span class="text-sky-700 font-semibold">${formatComplex(traceA)}</span> &nbsp;|&nbsp; aₚ(τ) = ∑ βₖ = <span class="text-emerald-700 font-semibold">${formatComplex(traceB)}</span></div>
+          <div>aₚ(π × τ) = ∑_{j,k} αⱼ·βₖ = aₚ(π)·aₚ(τ) = <span class="text-amber-700 font-bold">${formatComplex(traceAB)}</span></div>
+        `;
+
+        const r = w < 580 ? Math.min(w / 6.8, h * 0.27) : Math.min(w / 8.2, h * 0.31);
+        const cy = h * 0.54;
+        const c1x = w * 0.17;
+        const c2x = w * 0.50;
+        const c3x = w * 0.83;
+
+        m3DuetNodes = [];
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 20px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('⊗', (c1x + c2x) / 2, cy + 6);
+        ctx.fillText('=', (c2x + c3x) / 2, cy + 6);
+
+        drawUnitWheel(
+          ctx,
+          c1x,
+          cy,
+          r,
+          `Candidate π on GL(${n})`,
+          `${n} Satake root${n > 1 ? 's' : ''} {αⱼ}`,
+          alphas.map((ang, idx) => ({
+            ang,
+            col: '#38bdf8',
+            label: `α_${idx + 1}`,
+            tip: `Candidate parameter α_${idx + 1}: phase ${((((ang * 180) / Math.PI) % 360 + 360) % 360).toFixed(1)}°`
+          }))
+        );
+
+        drawUnitWheel(
+          ctx,
+          c2x,
+          cy,
+          r,
+          `Partner τ on GL(${m})`,
+          `${m} Satake root${m > 1 ? 's' : ''} {βₖ}`,
+          betas.map((ang, idx) => ({
+            ang,
+            col: '#34d399',
+            label: `β_${idx + 1}`,
+            tip: `Twisting partner parameter β_${idx + 1}: phase ${((((ang * 180) / Math.PI) % 360 + 360) % 360).toFixed(1)}°`
+          }))
+        );
+
+        drawUnitWheel(
+          ctx,
+          c3x,
+          cy,
+          r,
+          `Tensor Duet π × τ on GL(${n * m})`,
+          `${n * m} pairwise products {αⱼ·βₖ}`,
+          products.map((p) => {
+            const deg = ((((p.ang * 180) / Math.PI) % 360 + 360) % 360).toFixed(1);
+            return {
+              ang: p.ang,
+              col: '#fbbf24',
+              label: `α_${p.j}·β_${p.k}`,
+              tip: `Tensor eigenvalue α_${p.j} · β_${p.k}: combined phase ${deg}°`
+            };
+          })
+        );
+      }
+
+      function drawUnitWheel(ctx, cx, cy, r, title, subtitle, pts) {
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillText(title, cx, 24);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px JetBrains Mono, monospace';
+        ctx.fillText(subtitle, cx, 41);
+
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx - r - 10, cy);
+        ctx.lineTo(cx + r + 10, cy);
+        ctx.moveTo(cx, cy - r - 10);
+        ctx.lineTo(cx, cy + r + 10);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        pts.forEach((pt) => {
+          const px = cx + r * Math.cos(pt.ang);
+          const py = cy - r * Math.sin(pt.ang);
+          ctx.strokeStyle = pt.col;
+          ctx.globalAlpha = 0.5;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+
+          ctx.beginPath();
+          ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = pt.col;
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#0f172a';
+          ctx.stroke();
+
+          m3DuetNodes.push({ px, py, label: pt.label, tip: pt.tip });
+        });
+        ctx.restore();
+      }
+
+      duetCirclesCanvas.addEventListener('mousemove', (e) => {
+        const rect = duetCirclesCanvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const hit = m3DuetNodes.find((nd) => Math.hypot(mx - nd.px, my - nd.py) <= 11);
+        if (hit) {
+          showTooltip(e.clientX, e.clientY, `<div class="font-mono font-bold text-amber-300 mb-0.5">${hit.label}</div><div>${hit.tip}</div>`);
+        } else {
+          hideTooltip();
+        }
+      });
+      duetCirclesCanvas.addEventListener('mouseleave', hideTooltip);
+
+      // -----------------------------------------------------------------------
+      // MODULE 4: EXPLICIT FORMULAS & BOOKER'S GL(3) WAVE SURGERY
+      // -----------------------------------------------------------------------
+      const ZETA_ZEROS = [
+        14.134725, 21.022040, 25.010858, 30.424876, 32.935062,
+        37.586178, 40.918719, 43.327073, 48.005151, 49.773832,
+        52.970321, 56.446248, 59.347044, 60.831779, 65.112544,
+        67.079811, 69.546402, 72.067158, 75.704691, 77.144840,
+        79.337375, 82.910381, 84.735493, 87.425275, 88.809111,
+        92.491899, 94.651344, 95.870634, 98.831194, 101.317851,
+        103.725538, 105.446623, 107.168611, 111.029536, 111.874659,
+        114.320221, 116.226680, 118.790783, 121.370125, 122.946829,
+        124.256819, 127.516684, 129.578704, 131.087689, 133.497737,
+        134.756510, 138.116042, 139.736209, 141.123707, 143.111846
+      ];
+
+      const PRIME_POWERS = [
+        { n: 2, p: 2, label: '2', isPower: false },
+        { n: 3, p: 3, label: '3', isPower: false },
+        { n: 4, p: 2, label: '4=2²', isPower: true },
+        { n: 5, p: 5, label: '5', isPower: false },
+        { n: 7, p: 7, label: '7', isPower: false },
+        { n: 8, p: 2, label: '8=2³', isPower: true },
+        { n: 9, p: 3, label: '9=3²', isPower: true },
+        { n: 11, p: 11, label: '11', isPower: false },
+        { n: 13, p: 13, label: '13', isPower: false },
+        { n: 16, p: 2, label: '16=2⁴', isPower: true },
+        { n: 17, p: 17, label: '17', isPower: false },
+        { n: 19, p: 19, label: '19', isPower: false },
+        { n: 23, p: 23, label: '23', isPower: false }
+      ].map((it) => ({
+        ...it,
+        u: Math.log(it.n),
+        w: Math.log(it.p) / Math.sqrt(it.n)
+      }));
+
+      const COMPOSITES = [6, 10, 12, 14, 15].map((n) => ({ n, u: Math.log(n) }));
+
+      const wZerosNEl = document.getElementById('wZerosN');
+      const wSigmaEl = document.getElementById('wSigma');
+      const wDeltaBetaEl = document.getElementById('wDeltaBeta');
+      const waveMainCanvas = document.getElementById('waveMainCanvas');
+
+      let waveCache = { samples: [], xMin: 0.45, xMax: 2.70, yMin: -1.5, yMax: 9.5, pad: null, hoverIdx: null };
+
+      [wZerosNEl, wSigmaEl, wDeltaBetaEl].forEach((el) => {
+        el.addEventListener('input', () => {
+          const N = parseInt(wZerosNEl.value, 10);
+          const sigma = parseFloat(wSigmaEl.value);
+          const db = parseFloat(wDeltaBetaEl.value);
+
+          document.getElementById('wZerosNVal').textContent = N;
+          document.getElementById('wSigmaVal').textContent = sigma.toFixed(3);
+          const dbValEl = document.getElementById('wDeltaBetaVal');
+          if (db === 0) {
+            dbValEl.textContent = '0.00 (On Re(s)=½)';
+            dbValEl.className = 'math-font font-bold text-emerald-700';
+          } else {
+            dbValEl.textContent = `±${db.toFixed(2)} (Off-Line Drift!)`;
+            dbValEl.className = 'math-font font-bold text-rose-700';
+          }
+          drawWaveSynthesizer();
+        });
+      });
+
+      function evalPrimeTarget(x, sigma) {
+        const norm = 1 / (Math.sqrt(2 * Math.PI) * sigma);
+        const inv2s2 = 1 / (2 * sigma * sigma);
+        let sum = 0;
+        for (let i = 0; i < PRIME_POWERS.length; i++) {
+          const pp = PRIME_POWERS[i];
+          const dx = x - pp.u;
+          sum += pp.w * norm * Math.exp(-dx * dx * inv2s2);
+        }
+        return sum;
+      }
+
+      function evalZeroWaves(x, N, sigma, deltaBeta) {
+        // Explicit-formula pole/archimedean baseline
+        const baseline =
+          Math.exp(0.5 * x + 0.125 * sigma * sigma) -
+          Math.exp(-0.5 * x) / (Math.exp(2 * x) - 1);
+
+        let zSum = 0;
+        for (let k = 0; k < N; k++) {
+          const g = ZETA_ZEROS[k];
+          const damp = Math.exp(-0.5 * sigma * sigma * g * g);
+          const coshFactor =
+            k === 0 && deltaBeta > 0
+              ? Math.exp(0.5 * sigma * sigma * deltaBeta * deltaBeta) * Math.cosh(deltaBeta * x)
+              : 1.0;
+          zSum += damp * coshFactor * Math.cos(g * x);
+        }
+        return baseline - 2 * zSum;
+      }
+
+      function drawWaveSynthesizer() {
+        const N = parseInt(wZerosNEl.value, 10);
+        const sigma = parseFloat(wSigmaEl.value);
+        const deltaBeta = parseFloat(wDeltaBetaEl.value);
+
+        document.getElementById('kpiZeroCount').textContent = N;
+        document.getElementById('kpiMaxGamma').textContent = `γ_${N} = ${ZETA_ZEROS[N - 1].toFixed(2)}`;
+
+        const xMin = 0.45;
+        const xMax = 2.70;
+        const numPts = 380;
+        const samples = [];
+        let maxVal = 5.0;
+        let minVal = -1.2;
+        let sqErr = 0;
+
+        for (let i = 0; i <= numPts; i++) {
+          const x = xMin + ((xMax - xMin) * i) / numPts;
+          const W = evalZeroWaves(x, N, sigma, deltaBeta);
+          const P = evalPrimeTarget(x, sigma);
+          samples.push({ x, W, P });
+          if (W > maxVal) maxVal = W;
+          if (P > maxVal) maxVal = P;
+          if (W < minVal) minVal = W;
+          sqErr += (W - P) * (W - P);
+        }
+
+        const rms = Math.sqrt(sqErr / (numPts + 1));
+        const rmsEl = document.getElementById('kpiRMS');
+        rmsEl.textContent = rms.toFixed(3);
+        rmsEl.className = deltaBeta > 0 ? 'font-bold text-rose-700' : 'font-bold text-emerald-700';
+
+        const { ctx, w, h } = setupRetinaCanvas(waveMainCanvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const pad = { left: 46, right: 18, top: 30, bottom: 34 };
+        const plotW = w - pad.left - pad.right;
+        const plotH = h - pad.top - pad.bottom;
+        const yMax = maxVal * 1.08;
+        const yMin = Math.min(-1.1, minVal * 1.08);
+
+        waveCache = { ...waveCache, samples, xMin, xMax, yMin, yMax, pad, w, h };
+
+        const toX = (x) => pad.left + ((x - xMin) / (xMax - xMin)) * plotW;
+        const toY = (y) => pad.top + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+        // Zero horizontal line
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, toY(0));
+        ctx.lineTo(w - pad.right, toY(0));
+        ctx.stroke();
+
+        // Y-axis grid
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px JetBrains Mono, monospace';
+        ctx.textAlign = 'right';
+        const stepY = yMax > 14 ? 5 : 2;
+        for (let yv = 0; yv <= yMax; yv += stepY) {
+          const py = toY(yv);
+          ctx.strokeStyle = 'rgba(30, 41, 59, 0.8)';
+          ctx.beginPath();
+          ctx.moveTo(pad.left, py);
+          ctx.lineTo(w - pad.right, py);
+          ctx.stroke();
+          ctx.fillText(yv.toFixed(0), pad.left - 7, py + 3);
+        }
+
+        // Quiet composite checkpoints (6, 10, 12, 14, 15)
+        COMPOSITES.forEach((cm) => {
+          if (cm.u < xMin || cm.u > xMax) return;
+          const px = toX(cm.u);
+          ctx.save();
+          ctx.setLineDash([2, 4]);
+          ctx.strokeStyle = 'rgba(244, 63, 94, 0.32)';
+          ctx.beginPath();
+          ctx.moveTo(px, pad.top);
+          ctx.lineTo(px, h - pad.bottom);
+          ctx.stroke();
+          ctx.fillStyle = '#fda4af';
+          ctx.font = '10px JetBrains Mono, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`ln ${cm.n}`, px, h - 9);
+          ctx.restore();
+        });
+
+        // Prime & Prime-Power vertical markers
+        PRIME_POWERS.forEach((pp) => {
+          if (pp.u < xMin || pp.u > xMax) return;
+          const px = toX(pp.u);
+          ctx.save();
+          ctx.strokeStyle = pp.isPower ? 'rgba(192, 132, 252, 0.38)' : 'rgba(56, 189, 248, 0.38)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(px, pad.top);
+          ctx.lineTo(px, h - pad.bottom);
+          ctx.stroke();
+          ctx.fillStyle = pp.isPower ? '#e9d5ff' : '#7dd3fc';
+          ctx.font = 'bold 10px JetBrains Mono, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(pp.label, px, pad.top - 9);
+          ctx.restore();
+        });
+
+        // Target Prime-Power Distribution P(x) (dashed amber)
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        samples.forEach((pt, idx) => {
+          const px = toX(pt.x);
+          const py = toY(pt.P);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        // Zero-Wave Reconstruction W(x) (solid cyan / rose when off-line)
+        ctx.save();
+        ctx.strokeStyle = deltaBeta > 0 ? '#fb7185' : '#38bdf8';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        samples.forEach((pt, idx) => {
+          const px = toX(pt.x);
+          const py = toY(pt.W);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        // Interactive Hover Crosshair
+        if (waveCache.hoverIdx !== null && samples[waveCache.hoverIdx]) {
+          const hPt = samples[waveCache.hoverIdx];
+          const hx = toX(hPt.x);
+          const hyW = toY(hPt.W);
+          const hyP = toY(hPt.P);
+
+          ctx.save();
+          ctx.strokeStyle = 'rgba(248, 250, 252, 0.45)';
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(hx, pad.top);
+          ctx.lineTo(hx, h - pad.bottom);
+          ctx.stroke();
+
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.arc(hx, hyW, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = deltaBeta > 0 ? '#fb7185' : '#38bdf8';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(hx, hyP, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      waveMainCanvas.addEventListener('mousemove', (e) => {
+        if (!waveCache.pad || waveCache.samples.length === 0) return;
+        const rect = waveMainCanvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const { pad, w, samples } = waveCache;
+        const plotW = w - pad.left - pad.right;
+        if (mx < pad.left || mx > w - pad.right) {
+          waveCache.hoverIdx = null;
+          drawWaveSynthesizer();
+          hideTooltip();
+          return;
+        }
+
+        const ratio = (mx - pad.left) / plotW;
+        const idx = Math.min(samples.length - 1, Math.max(0, Math.round(ratio * (samples.length - 1))));
+        waveCache.hoverIdx = idx;
+        drawWaveSynthesizer();
+
+        const pt = samples[idx];
+        const ex = Math.exp(pt.x);
+        const nearest = Math.round(ex);
+        const ppMatch = PRIME_POWERS.find((p) => p.n === nearest);
+
+        let clsBadge = `<span class="text-rose-300 font-semibold">Composite (${nearest}) — Destructive Cancellation</span>`;
+        if (ppMatch) {
+          clsBadge = ppMatch.isPower
+            ? `<span class="text-purple-300 font-semibold">Prime Power (${ppMatch.label})</span>`
+            : `<span class="text-emerald-300 font-semibold">Prime (p = ${nearest}) — Constructive Spike</span>`;
+        }
+
+        showTooltip(
+          e.clientX,
+          e.clientY,
+          `<div class="font-mono font-bold text-sky-300 mb-1">x = ${pt.x.toFixed(3)} &nbsp;|&nbsp; eˣ = ${ex.toFixed(2)}</div>
+           <div class="mb-1.5">Nearest Integer: ${clsBadge}</div>
+           <div class="font-mono">Zero-Wave Sum W(x): <span class="font-bold text-white">${pt.W.toFixed(3)}</span></div>
+           <div class="font-mono">Prime Target P(x): <span class="font-bold text-amber-300">${pt.P.toFixed(3)}</span></div>`
+        );
+      });
+
+      waveMainCanvas.addEventListener('mouseleave', () => {
+        waveCache.hoverIdx = null;
+        drawWaveSynthesizer();
+        hideTooltip();
+      });
+
+      // -----------------------------------------------------------------------
+      // PART B: BOOKER'S GL(3) ODD-ORDER ZEROS PROOF SIMULATOR
+      // -----------------------------------------------------------------------
+      const m4KoddEl = document.getElementById('m4Kodd');
+      const btnSqrtSurgery = document.getElementById('btnSqrtSurgery');
+      const sPlaneCanvas = document.getElementById('sPlaneCanvas');
+      const degreeAxisCanvas = document.getElementById('degreeAxisCanvas');
+
+      const surgeryState = {
+        halved: false,
+        kOdd: 3,
+        animDegree: 3.0,
+        targetDegree: 3.0,
+        rafId: null
+      };
+
+      m4KoddEl.addEventListener('change', () => {
+        surgeryState.kOdd = parseInt(m4KoddEl.value, 10);
+        drawSurgeryVisuals();
+      });
+
+      btnSqrtSurgery.addEventListener('click', () => {
+        surgeryState.halved = !surgeryState.halved;
+        surgeryState.targetDegree = surgeryState.halved ? 1.5 : 3.0;
+
+        if (surgeryState.halved) {
+          btnSqrtSurgery.textContent = 'Revert to Original GL(3) Datum (f, K, m) [d = 3.0]';
+          btnSqrtSurgery.className = 'rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm transition hover:bg-slate-900';
+        } else {
+          btnSqrtSurgery.textContent = 'Apply √L Surgery: (f/2, K/2, m/2) [d = 1.5]';
+          btnSqrtSurgery.className = 'rounded-xl border border-emerald-600 bg-emerald-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700';
+        }
+
+        if (surgeryState.rafId) cancelAnimationFrame(surgeryState.rafId);
+        animateSurgeryDegree();
+      });
+
+      function animateSurgeryDegree() {
+        const diff = surgeryState.targetDegree - surgeryState.animDegree;
+        if (Math.abs(diff) < 0.01) {
+          surgeryState.animDegree = surgeryState.targetDegree;
+          drawSurgeryVisuals();
+          return;
+        }
+        surgeryState.animDegree += diff * 0.15;
+        drawSurgeryVisuals();
+        surgeryState.rafId = requestAnimationFrame(animateSurgeryDegree);
+      }
+
+      function drawSurgeryVisuals() {
+        drawClassicalSPlane();
+        drawBookerDegreeSpectrum();
+        updateSurgeryCaptions();
+      }
+
+      function drawClassicalSPlane() {
+        const { ctx, w, h } = setupRetinaCanvas(sPlaneCanvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const { halved, kOdd } = surgeryState;
+        const xZero = w * 0.30;
+        const xCrit = w * 0.54;
+        const xOne = w * 0.78;
+
+        // Shaded critical strip 0 <= Re(s) <= 1
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.55)';
+        ctx.fillRect(xZero, 18, xOne - xZero, h - 38);
+
+        // Strip boundaries Re(s)=0, Re(s)=1, and critical line Re(s)=1/2
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(xZero, 18);
+        ctx.lineTo(xZero, h - 20);
+        ctx.moveTo(xOne, 18);
+        ctx.lineTo(xOne, h - 20);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+        ctx.beginPath();
+        ctx.moveTo(xCrit, 18);
+        ctx.lineTo(xCrit, h - 20);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Re=0', xZero, h - 6);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.fillText('Re(s)=1/2', xCrit, h - 6);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('Re=1', xOne, h - 6);
+
+        // Sample even-order zeros (multiplicity 2 -> 1 under sqrt)
+        const evenY = [42, 102, 162, 210];
+        evenY.forEach((yy) => {
+          ctx.beginPath();
+          ctx.arc(xCrit, yy, 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#10b981';
+          ctx.fill();
+          ctx.fillStyle = '#a7f3d0';
+          ctx.font = '10px JetBrains Mono, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(halved ? 'm/2 = 1' : 'm = 2 (even)', xCrit + 10, yy + 3);
+        });
+
+        // Hypothetical k_odd odd-order zeros (multiplicity 1 -> 1/2 under sqrt with radiating branch cuts!)
+        const oddSlots = [62, 84, 130, 184, 200].slice(0, kOdd);
+        oddSlots.forEach((yy) => {
+          if (halved) {
+            // Draw jagged horizontal branch cut radiating left to -infinity
+            ctx.save();
+            ctx.strokeStyle = '#fb7185';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(xCrit, yy);
+            for (let xx = xCrit - 8; xx >= 10; xx -= 8) {
+              const zig = ((Math.round(xx) / 8) % 2 === 0 ? -3.5 : 3.5);
+              ctx.lineTo(xx, yy + zig);
+            }
+            ctx.stroke();
+
+            ctx.fillStyle = '#fda4af';
+            ctx.font = 'bold 9px JetBrains Mono, monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('BRANCH CUT', 14, yy - 6);
+            ctx.restore();
+          }
+
+          ctx.beginPath();
+          ctx.arc(xCrit, yy, 6, 0, Math.PI * 2);
+          ctx.fillStyle = halved ? '#f43f5e' : '#fbbf24';
+          ctx.fill();
+          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          ctx.fillStyle = halved ? '#fda4af' : '#fde68a';
+          ctx.font = 'bold 10px JetBrains Mono, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(halved ? 'm/2 = 1/2!' : 'm = 1 (odd)', xCrit + 10, yy + 3);
+        });
+      }
+
+      function drawBookerDegreeSpectrum() {
+        const { ctx, w, h } = setupRetinaCanvas(degreeAxisCanvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 36;
+        const padR = 36;
+        const dMax = 3.2;
+        const cy = h * 0.56;
+        const barH = 26;
+        const toX = (d) => padL + (d / dMax) * (w - padL - padR);
+
+        const x0 = toX(0);
+        const x1 = toX(1);
+        const x53 = toX(5 / 3);
+        const xEnd = toX(dMax);
+
+        // Forbidden interval (0, 1)
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.7)';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(x0, cy - barH / 2, x1 - x0, barH);
+        ctx.strokeRect(x0, cy - barH / 2, x1 - x0, barH);
+
+        // Highlighted Forbidden Degree Gap (1, 5/3)
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.38)';
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 2;
+        ctx.fillRect(x1, cy - barH / 2, x53 - x1, barH);
+        ctx.strokeRect(x1, cy - barH / 2, x53 - x1, barH);
+
+        // Region [5/3, 3.2]
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.15)';
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(x53, cy - barH / 2, xEnd - x53, barH);
+        ctx.strokeRect(x53, cy - barH / 2, xEnd - x53, barH);
+
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 10px JetBrains Mono, monospace';
+        ctx.fillStyle = '#fda4af';
+        ctx.fillText('Gap (0,1)', (x0 + x1) / 2, cy - 20);
+        ctx.fillText('FORBIDDEN GAP (1, 5/3)', (x1 + x53) / 2, cy - 20);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.fillText('Admissible d ≥ 5/3', (x53 + xEnd) / 2, cy - 20);
+
+        // Valid integer degrees {0, 1, 2, 3} + 1.5 + 5/3 markers
+        const ticks = [
+          { d: 0, label: '0', validInt: true },
+          { d: 1, label: '1', validInt: true },
+          { d: 1.5, label: '1.5', special: true },
+          { d: 5 / 3, label: '5/3≈1.67', boundary: true },
+          { d: 2, label: '2', validInt: true },
+          { d: 3, label: '3', validInt: true }
+        ];
+
+        ticks.forEach((t) => {
+          const tx = toX(t.d);
+          ctx.strokeStyle = t.special ? '#fbbf24' : t.validInt ? '#34d399' : '#94a3b8';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(tx, cy - barH / 2 - 4);
+          ctx.lineTo(tx, cy + barH / 2 + 6);
+          ctx.stroke();
+
+          if (t.validInt) {
+            ctx.beginPath();
+            ctx.arc(tx, cy, 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#10b981';
+            ctx.fill();
+          }
+
+          ctx.fillStyle = t.special ? '#fde68a' : t.validInt ? '#6ee7b7' : '#cbd5e1';
+          ctx.font = '10px JetBrains Mono, monospace';
+          ctx.fillText(t.label, tx, cy + barH / 2 + 22);
+        });
+
+        // Curved surgery trajectory from d = 3.0 to animDegree
+        if (surgeryState.animDegree < 2.98) {
+          const sx = toX(3.0);
+          const cxCur = toX(surgeryState.animDegree);
+          ctx.save();
+          ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(sx, cy - 16);
+          ctx.quadraticCurveTo((sx + cxCur) / 2, 22, cxCur, cy - 16);
+          ctx.stroke();
+          ctx.fillStyle = '#fde68a';
+          ctx.font = 'bold 10px JetBrains Mono, monospace';
+          ctx.fillText('(f,K,m) ↦ (f/2,K/2,m/2)', (sx + cxCur) / 2, 30);
+          ctx.restore();
+        }
+
+        // Active degree indicator puck
+        const curX = toX(surgeryState.animDegree);
+        const insideForbidden = surgeryState.animDegree > 1.0 && surgeryState.animDegree < 5 / 3;
+        ctx.beginPath();
+        ctx.arc(curX, cy, 9.5, 0, Math.PI * 2);
+        ctx.fillStyle = insideForbidden ? '#f59e0b' : '#38bdf8';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        if (insideForbidden && Math.abs(surgeryState.animDegree - 1.5) < 0.05) {
+          ctx.fillStyle = '#fef08a';
+          ctx.font = 'bold 11px JetBrains Mono, monospace';
+          ctx.fillText('CONTRADICTION AT d = 1.50!', curX + 18, cy + barH / 2 + 42);
+        }
+      }
+
+      function updateSurgeryCaptions() {
+        const { halved, kOdd } = surgeryState;
+        const cBadge = document.getElementById('m4ClassicalBadge');
+        const cCap = document.getElementById('m4ClassicalCaption');
+        const bBadge = document.getElementById('m4BookerBadge');
+        const bCap = document.getElementById('m4BookerCaption');
+
+        if (!halved) {
+          cBadge.textContent = 'd = 3.00 • Entire on ℂ';
+          cBadge.className = 'rounded-full border border-sky-300 bg-sky-50 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-sky-800';
+          cCap.innerHTML =
+            `Original <span class="math-font">GL(3)</span> cusp form <span class="math-font">L(s, π₃)</span> is entire on <span class="math-font">ℂ</span> with <span class="math-font">k_odd = ${kOdd}</span> odd-order zero${kOdd === 1 ? '' : 's'} (still unverified for Selberg <span class="math-font">𝒮</span> because full Ramanujan <span class="math-font">θ = 0</span> is unproven on <span class="math-font">GL₃</span>).`;
+
+          bBadge.textContent = 'Valid L-Datum (d = 3.00)';
+          bBadge.className = 'rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-emerald-800';
+          bCap.innerHTML =
+            `Unconditional Rankin–Selberg <span class="math-font">L²</span> bounds make <span class="math-font">(f, K, m)</span> a completely valid Booker <span class="math-font">L</span>-datum of degree <span class="math-font font-semibold">d = 3.00</span>.`;
+        } else {
+          if (kOdd > 0) {
+            cBadge.textContent = `${kOdd} Branch Cut${kOdd === 1 ? '' : 's'} • FAILS Selberg/FPRS`;
+            cBadge.className = 'rounded-full border border-rose-300 bg-rose-100 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-rose-900';
+            cCap.innerHTML =
+              `<strong>Classical Crash:</strong> Taking <span class="math-font">√L(s)</span> creates <strong>${kOdd} branch cut${kOdd === 1 ? '' : 's'}</strong> in <span class="math-font">ℂ</span> (plus non-integer degree <span class="math-font">1.5</span>), destroying single-valued meromorphicity and exiting Selberg &amp; FPRS immediately!`;
+          } else {
+            cBadge.textContent = 'd = 1.50 ∉ ℤ • FAILS FPRS & Ramanujan';
+            cBadge.className = 'rounded-full border border-rose-300 bg-rose-100 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-rose-900';
+            cCap.innerHTML =
+              `<strong>Classical Blockade:</strong> Even when <span class="math-font">k_odd = 0</span> (no branch cuts), <span class="math-font">√L(s)</span> fails FPRS (<span class="math-font">d = 1.5 ∉ ℤ</span>) and still cannot enter Selberg <span class="math-font">𝒮</span> unconditionally without assuming Ramanujan (<span class="math-font">θ = 0</span>) on <span class="math-font">GL(3)</span>!`;
+          }
+
+          bBadge.textContent = 'd = 1.50 ∈ (1, 5/3) ⟹ CONTRADICTION!';
+          bBadge.className = 'rounded-full border border-purple-400 bg-purple-100 px-2.5 py-0.5 text-[11px] font-mono font-bold text-purple-950';
+          bCap.innerHTML =
+            `<strong>Booker's Unconditional Breakthrough:</strong> Halving <span class="math-font">(f/2, K/2, m/2)</span> absorbs the <span class="math-font">${kOdd}</span> half-integer multiplicit${kOdd === 1 ? 'y' : 'ies'} <span class="math-font">m(z)/2 ∈ ½ℤ</span> legally as a valid <span class="math-font">L</span>-datum—landing at <span class="math-font font-bold text-rose-700">d = 1.50 ∈ (1, 5/3)</span> where no wave balance can exist. <strong>Contradiction ⟹ infinitely many odd-order zeros unconditionally!</strong>`;
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // INITIALIZE APPLICATION
+      // -----------------------------------------------------------------------
+      loadPreset('gl3_maass');
+      populateM2Controls();
+      updateConverseInfo();
+    })();
+  </script>
+</body>
+</html>
